@@ -2,6 +2,7 @@ import * as ImagePicker from 'expo-image-picker';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -88,7 +89,10 @@ export default function StaffProfileScreen() {
 
   async function pickAvatar() {
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (status !== 'granted') return;
+    if (status !== 'granted') {
+      Alert.alert('Behörighet saknas', 'Tillåt åtkomst till foton för att kunna byta profilbild.');
+      return;
+    }
 
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: 'images',
@@ -118,7 +122,7 @@ export default function StaffProfileScreen() {
       await supabase.from('staff_details').upsert({ id: session!.user.id, avatar_url: url });
       setAvatarUrl(url);
     } catch {
-      // silently fail — user can retry
+      Alert.alert('Fel', 'Kunde inte ladda upp profilbilden. Försök igen.');
     } finally {
       setUploading(false);
     }
@@ -129,7 +133,7 @@ export default function StaffProfileScreen() {
     setSaving(true);
     setSaved(false);
 
-    await Promise.all([
+    const [{ error: profileError }, { error: detailsError }] = await Promise.all([
       supabase
         .from('profiles')
         .update({ phone: phone.trim() || null })
@@ -146,8 +150,14 @@ export default function StaffProfileScreen() {
         }),
     ]);
 
-    await refreshProfile();
     setSaving(false);
+
+    if (profileError || detailsError) {
+      Alert.alert('Fel', (profileError ?? detailsError)?.message ?? 'Kunde inte spara profilen.');
+      return;
+    }
+
+    await refreshProfile();
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   }
@@ -304,7 +314,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.background,
   },
   avatarEditText: { fontSize: 13, color: '#fff' },
-  name: { fontSize: 20, fontWeight: '800', color: Colors.textPrimary, marginBottom: 8 },
+  name: { fontSize: 20, fontWeight: '800', color: '#fff', marginBottom: 8 },
   statusBadge: {
     paddingHorizontal: 14,
     paddingVertical: 5,
@@ -312,7 +322,7 @@ const styles = StyleSheet.create({
   },
   statusText: { fontSize: 12, fontWeight: '600' },
 
-  sectionTitle: { fontSize: 14, fontWeight: '600', color: Colors.textPrimary, marginBottom: 10 },
+  sectionTitle: { fontSize: 14, fontWeight: '600', color: '#fff', marginBottom: 10 },
   pillRow: { flexDirection: 'row', gap: 10, marginBottom: 20, flexWrap: 'wrap' },
   pill: {
     paddingHorizontal: 18,

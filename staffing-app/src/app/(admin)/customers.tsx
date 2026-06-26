@@ -335,7 +335,7 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     marginBottom: 16,
   },
-  emptyBox: { marginTop: 80, alignItems: 'center', gap: 8 },
+  emptyBox: { marginTop: 80, alignItems: 'center', gap: 8, backgroundColor: Colors.card, borderRadius: 16, padding: 32 },
   emptyIcon: { fontSize: 40 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   emptyText: { fontSize: 13, color: Colors.textMuted },

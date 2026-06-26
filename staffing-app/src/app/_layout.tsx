@@ -11,8 +11,9 @@ function RootRedirect() {
   useEffect(() => {
     if (loading) return;
 
+    const segmentList = segments as string[];
     const inAuth = segments[0] === '(auth)';
-    const isPublicRoute = inAuth || (segments[0] as string) === 'boka' || segments.length === 0;
+    const isPublicRoute = inAuth || segmentList[0] === 'boka' || segmentList.length === 0;
     const isResettingPassword = inAuth && (segments[1] as string) === 'reset-password';
 
     if (isResettingPassword) return;

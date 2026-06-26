@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   RefreshControl,
@@ -54,11 +55,15 @@ export default function AdminMessagesScreen() {
       content: text.trim(),
       is_broadcast: true,
     });
-    if (!error) {
-      notifyAllStaff('Meddelande från admin', text.trim());
-      setText('');
-      fetchMessages();
+    if (error) {
+      Alert.alert('Fel', error.message);
+      setSending(false);
+      return;
     }
+
+    notifyAllStaff('Meddelande från admin', text.trim());
+    setText('');
+    fetchMessages();
     setSending(false);
   }
 
@@ -165,7 +170,7 @@ const styles = StyleSheet.create({
 
   sectionTitle: { fontSize: 13, fontWeight: '700', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 12 },
 
-  emptyBox: { alignItems: 'center', paddingVertical: 32, gap: 8 },
+  emptyBox: { alignItems: 'center', paddingVertical: 32, gap: 8, backgroundColor: Colors.card, borderRadius: 16 },
   emptyIcon: { fontSize: 32 },
   emptyTitle: { fontSize: 15, fontWeight: '600', color: Colors.textMuted },
 

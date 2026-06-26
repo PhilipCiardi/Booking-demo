@@ -1,7 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { ImageBackground } from 'react-native';
 import { LogoInline } from '../../components/ui/Logo';
 import { Colors } from '../../constants/colors';
 
@@ -16,11 +15,6 @@ const TAB_BAR = {
 
 export default function AdminLayout() {
   return (
-    <ImageBackground
-      source={require('../../../assets/images/hero-bg.jpg')}
-      style={{ flex: 1 }}
-      imageStyle={{ opacity: 0.12 }}
-    >
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: Colors.primary },
@@ -30,7 +24,6 @@ export default function AdminLayout() {
         tabBarInactiveTintColor: 'rgba(255,255,255,0.35)',
         tabBarStyle: TAB_BAR,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600', letterSpacing: 0.3 },
-        contentStyle: { backgroundColor: 'transparent' },
       }}
     >
       <Tabs.Screen
@@ -80,6 +73,5 @@ export default function AdminLayout() {
         }}
       />
     </Tabs>
-    </ImageBackground>
   );
 }

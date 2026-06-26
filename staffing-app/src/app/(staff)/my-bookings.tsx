@@ -61,34 +61,36 @@ export default function MyBookingsScreen() {
   async function clockIn(assignmentId: string) {
     if (!session?.user.id) return;
     setClockingId(assignmentId);
-    await supabase.from('shift_logs').upsert({
+    const { error } = await supabase.from('shift_logs').upsert({
       staff_id: session.user.id,
       assignment_id: assignmentId,
       clocked_in_at: new Date().toISOString(),
     });
+    setClockingId(null);
+    if (error) { Alert.alert('Fel', error.message); return; }
     setBookings(prev => prev.map(b =>
       b.assignment_id === assignmentId
         ? { ...b, shiftLog: { clocked_in_at: new Date().toISOString(), clocked_out_at: null } }
         : b
     ));
-    setClockingId(null);
   }
 
   async function clockOut(assignmentId: string) {
     if (!session?.user.id) return;
     setClockingId(assignmentId);
     const now = new Date().toISOString();
-    await supabase
+    const { error } = await supabase
       .from('shift_logs')
       .update({ clocked_out_at: now })
       .eq('staff_id', session.user.id)
       .eq('assignment_id', assignmentId);
+    setClockingId(null);
+    if (error) { Alert.alert('Fel', error.message); return; }
     setBookings(prev => prev.map(b =>
       b.assignment_id === assignmentId
         ? { ...b, shiftLog: { ...(b.shiftLog ?? { clocked_in_at: null }), clocked_out_at: now } }
         : b
     ));
-    setClockingId(null);
   }
 
   function confirmCancel(booking: Booking) {
@@ -104,13 +106,16 @@ export default function MyBookingsScreen() {
 
   async function cancelBooking(booking: Booking) {
     setCancelingId(booking.id);
-    await supabase.from('assignment_applications').delete().eq('id', booking.id);
+    const { error } = await supabase.from('assignment_applications').delete().eq('id', booking.id);
+    setCancelingId(null);
+
+    if (error) { Alert.alert('Fel', error.message); return; }
+
     setBookings(prev => prev.filter(b => b.id !== booking.id));
     notifyAllAdmins(
       'Personal har avbokat!',
       `${profile?.full_name ?? 'Personal'} har avbokat "${booking.assignments.title}" (${booking.assignments.date})`,
     );
-    setCancelingId(null);
   }
 
   async function fetchBookings() {
@@ -440,7 +445,7 @@ const styles = StyleSheet.create({
     color: '#fff',
   },
 
-  emptyBox: { marginTop: 48, alignItems: 'center', gap: 8 },
+  emptyBox: { marginTop: 48, alignItems: 'center', gap: 8, backgroundColor: Colors.card, borderRadius: 16, padding: 32 },
   emptyIcon: { fontSize: 36 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   emptyText: { fontSize: 13, color: Colors.textMuted, textAlign: 'center' },

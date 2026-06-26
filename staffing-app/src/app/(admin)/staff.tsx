@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   Image,
   Modal,
   RefreshControl,
@@ -69,7 +70,7 @@ export default function AdminStaffScreen() {
       ratingMap[r.staff_id].push(r.rating);
     });
 
-    const enriched = (members as StaffMember[]).map(m => ({
+    const enriched = (members as unknown as StaffMember[]).map(m => ({
       ...m,
       avg_rating: ratingMap[m.id]?.length
         ? Math.round((ratingMap[m.id].reduce((s, v) => s + v, 0) / ratingMap[m.id].length) * 10) / 10
@@ -86,9 +87,15 @@ export default function AdminStaffScreen() {
 
   async function setApproval(memberId: string, status: ApprovalStatus) {
     setUpdating(true);
-    await supabase
+    const { error } = await supabase
       .from('staff_details')
       .upsert({ id: memberId, approval_status: status });
+
+    if (error) {
+      setUpdating(false);
+      Alert.alert('Fel', error.message);
+      return;
+    }
 
     setStaff(prev =>
       prev.map(m =>
@@ -368,7 +375,7 @@ const styles = StyleSheet.create({
   filterPillText: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary },
   filterPillTextActive: { color: '#fff' },
 
-  emptyBox: { marginTop: 80, alignItems: 'center', gap: 8 },
+  emptyBox: { marginTop: 80, alignItems: 'center', gap: 8, backgroundColor: Colors.card, borderRadius: 16, padding: 32 },
   emptyIcon: { fontSize: 40 },
   emptyTitle: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
   emptyText: { fontSize: 13, color: Colors.textMuted },

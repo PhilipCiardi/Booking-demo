@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -72,16 +73,18 @@ export default function AvailabilityScreen() {
     setToggling(dateStr);
 
     if (available.has(dateStr)) {
-      await supabase
+      const { error } = await supabase
         .from('staff_availability')
         .delete()
         .eq('staff_id', session.user.id)
         .eq('date', dateStr);
+      if (error) { Alert.alert('Fel', error.message); setToggling(null); return; }
       setAvailable(prev => { const s = new Set(prev); s.delete(dateStr); return s; });
     } else {
-      await supabase
+      const { error } = await supabase
         .from('staff_availability')
         .insert({ staff_id: session.user.id, date: dateStr });
+      if (error) { Alert.alert('Fel', error.message); setToggling(null); return; }
       setAvailable(prev => new Set([...prev, dateStr]));
     }
     setToggling(null);
@@ -100,99 +103,101 @@ export default function AvailabilityScreen() {
           </Text>
         </View>
 
-        {/* Month navigation */}
-        <View style={styles.monthNav}>
-          <TouchableOpacity
-            style={styles.navBtn}
-            onPress={() => setMonthOffset(v => v - 1)}
-            disabled={monthOffset <= 0}
-          >
-            <Text style={[styles.navBtnText, monthOffset <= 0 && styles.navBtnDisabled]}>‹</Text>
-          </TouchableOpacity>
+        <View style={styles.calendarCard}>
+          {/* Month navigation */}
+          <View style={styles.monthNav}>
+            <TouchableOpacity
+              style={styles.navBtn}
+              onPress={() => setMonthOffset(v => v - 1)}
+              disabled={monthOffset <= 0}
+            >
+              <Text style={[styles.navBtnText, monthOffset <= 0 && styles.navBtnDisabled]}>‹</Text>
+            </TouchableOpacity>
 
-          <View style={styles.monthCenter}>
-            <Text style={styles.monthTitle}>{MONTHS_SE[month]} {year}</Text>
-            {availableThisMonth > 0 && (
-              <Text style={styles.monthSub}>{availableThisMonth} dagar markerade</Text>
-            )}
+            <View style={styles.monthCenter}>
+              <Text style={styles.monthTitle}>{MONTHS_SE[month]} {year}</Text>
+              {availableThisMonth > 0 && (
+                <Text style={styles.monthSub}>{availableThisMonth} dagar markerade</Text>
+              )}
+            </View>
+
+            <TouchableOpacity
+              style={styles.navBtn}
+              onPress={() => setMonthOffset(v => v + 1)}
+              disabled={monthOffset >= 5}
+            >
+              <Text style={[styles.navBtnText, monthOffset >= 5 && styles.navBtnDisabled]}>›</Text>
+            </TouchableOpacity>
           </View>
 
-          <TouchableOpacity
-            style={styles.navBtn}
-            onPress={() => setMonthOffset(v => v + 1)}
-            disabled={monthOffset >= 5}
-          >
-            <Text style={[styles.navBtnText, monthOffset >= 5 && styles.navBtnDisabled]}>›</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* Weekday headers */}
-        <View style={styles.weekRow}>
-          {WEEKDAYS.map((d, i) => (
-            <Text key={i} style={[styles.weekDay, (i === 5 || i === 6) && styles.weekDayWeekend]}>
-              {d}
-            </Text>
-          ))}
-        </View>
-
-        {/* Calendar grid */}
-        {loading ? (
-          <ActivityIndicator color={Colors.accent} style={{ marginTop: 32 }} />
-        ) : (
-          <View style={styles.grid}>
-            {/* Empty cells before first day */}
-            {Array.from({ length: firstOffset }).map((_, i) => (
-              <View key={`empty-${i}`} style={styles.cell} />
+          {/* Weekday headers */}
+          <View style={styles.weekRow}>
+            {WEEKDAYS.map((d, i) => (
+              <Text key={i} style={[styles.weekDay, (i === 5 || i === 6) && styles.weekDayWeekend]}>
+                {d}
+              </Text>
             ))}
-
-            {days.map(day => {
-              const str = toDateStr(day);
-              const isPast = day < today;
-              const isToday = str === todayStr;
-              const isAvailable = available.has(str);
-              const isToggling = toggling === str;
-              const isWeekend = day.getDay() === 0 || day.getDay() === 6;
-
-              return (
-                <TouchableOpacity
-                  key={str}
-                  style={[
-                    styles.cell,
-                    isAvailable && styles.cellAvailable,
-                    isToday && styles.cellToday,
-                    isPast && styles.cellPast,
-                  ]}
-                  onPress={() => !isPast && toggleDay(str)}
-                  disabled={isPast || !!isToggling}
-                  activeOpacity={0.7}
-                >
-                  {isToggling
-                    ? <ActivityIndicator size="small" color={isAvailable ? '#fff' : Colors.accent} />
-                    : <Text style={[
-                        styles.cellText,
-                        isAvailable && styles.cellTextAvailable,
-                        isToday && !isAvailable && styles.cellTextToday,
-                        isPast && styles.cellTextPast,
-                        isWeekend && !isAvailable && !isPast && styles.cellTextWeekend,
-                      ]}>
-                        {day.getDate()}
-                      </Text>
-                  }
-                </TouchableOpacity>
-              );
-            })}
           </View>
-        )}
 
-        {/* Legend */}
-        <View style={styles.legend}>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: Colors.accent }]} />
-            <Text style={styles.legendText}>Tillgänglig</Text>
-          </View>
-          <View style={styles.legendItem}>
-            <View style={[styles.legendDot, { backgroundColor: Colors.border }]} />
-            <Text style={styles.legendText}>Ej markerad</Text>
+          {/* Calendar grid */}
+          {loading ? (
+            <ActivityIndicator color={Colors.accent} style={{ marginTop: 32 }} />
+          ) : (
+            <View style={styles.grid}>
+              {/* Empty cells before first day */}
+              {Array.from({ length: firstOffset }).map((_, i) => (
+                <View key={`empty-${i}`} style={styles.cell} />
+              ))}
+
+              {days.map(day => {
+                const str = toDateStr(day);
+                const isPast = day < today;
+                const isToday = str === todayStr;
+                const isAvailable = available.has(str);
+                const isToggling = toggling === str;
+                const isWeekend = day.getDay() === 0 || day.getDay() === 6;
+
+                return (
+                  <TouchableOpacity
+                    key={str}
+                    style={[
+                      styles.cell,
+                      isAvailable && styles.cellAvailable,
+                      isToday && styles.cellToday,
+                      isPast && styles.cellPast,
+                    ]}
+                    onPress={() => !isPast && toggleDay(str)}
+                    disabled={isPast || !!isToggling}
+                    activeOpacity={0.7}
+                  >
+                    {isToggling
+                      ? <ActivityIndicator size="small" color={isAvailable ? '#fff' : Colors.accent} />
+                      : <Text style={[
+                          styles.cellText,
+                          isAvailable && styles.cellTextAvailable,
+                          isToday && !isAvailable && styles.cellTextToday,
+                          isPast && styles.cellTextPast,
+                          isWeekend && !isAvailable && !isPast && styles.cellTextWeekend,
+                        ]}>
+                          {day.getDate()}
+                        </Text>
+                    }
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
+
+          {/* Legend */}
+          <View style={styles.legend}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: Colors.accent }]} />
+              <Text style={styles.legendText}>Tillgänglig</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: Colors.border }]} />
+              <Text style={styles.legendText}>Ej markerad</Text>
+            </View>
           </View>
         </View>
 
@@ -217,6 +222,12 @@ const styles = StyleSheet.create({
   },
   infoTitle: { fontSize: 14, fontWeight: '700', color: Colors.accentDark, marginBottom: 4 },
   infoText: { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
+
+  calendarCard: {
+    backgroundColor: Colors.card,
+    borderRadius: 16,
+    padding: 16,
+  },
 
   monthNav: {
     flexDirection: 'row',

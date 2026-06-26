@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Screen } from '../../components/ui/Screen';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -25,13 +25,19 @@ export default function CustomerProfileScreen() {
     setSaving(true);
     setSaved(false);
 
-    await supabase
+    const { error } = await supabase
       .from('profiles')
       .update({ phone: phone.trim() || null })
       .eq('id', session.user.id);
 
-    await refreshProfile();
     setSaving(false);
+
+    if (error) {
+      Alert.alert('Fel', error.message);
+      return;
+    }
+
+    await refreshProfile();
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   }
@@ -87,7 +93,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   avatarInitials: { fontSize: 30, fontWeight: '700', color: '#fff' },
-  name: { fontSize: 20, fontWeight: '800', color: Colors.textPrimary, marginBottom: 4 },
+  name: { fontSize: 20, fontWeight: '800', color: '#fff', marginBottom: 4 },
   email: { fontSize: 13, color: Colors.textMuted },
 
   savedBox: {

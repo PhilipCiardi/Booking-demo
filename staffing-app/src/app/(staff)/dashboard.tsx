@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   ImageBackground,
   RefreshControl,
   ScrollView,
@@ -58,11 +59,17 @@ export default function StaffDashboard() {
   async function respond(assignmentId: string, answer: 'accepted' | 'rejected') {
     if (!session?.user.id) return;
     setResponding(assignmentId);
-    await supabase.from('assignment_applications').insert({
+    const { error } = await supabase.from('assignment_applications').insert({
       assignment_id: assignmentId,
       staff_id: session.user.id,
       status: answer,
     });
+
+    if (error) {
+      setResponding(null);
+      Alert.alert('Fel', error.message);
+      return;
+    }
 
     if (answer === 'accepted') {
       const assignment = assignments.find(a => a.id === assignmentId);
@@ -97,7 +104,7 @@ export default function StaffDashboard() {
             colors={['rgba(10,22,40,0.90)', 'rgba(14,34,64,0.75)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           <View style={styles.heroBubble1} />
           <View style={styles.heroBubble2} />
@@ -233,7 +240,7 @@ const styles = StyleSheet.create({
   availabilityNoticeTitle: { fontSize: 14, fontWeight: '700', color: Colors.accentDark, marginBottom: 4 },
   availabilityNoticeText: { fontSize: 13, color: Colors.textSecondary, lineHeight: 19 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  sectionTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  sectionTitle: { fontSize: 16, fontWeight: '700', color: '#fff' },
   countBadge: { backgroundColor: Colors.accent, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 2 },
   countText: { color: Colors.primary, fontSize: 12, fontWeight: '800' },
   emptyBox: { backgroundColor: Colors.card, borderRadius: 16, padding: 36, alignItems: 'center', gap: 8 },

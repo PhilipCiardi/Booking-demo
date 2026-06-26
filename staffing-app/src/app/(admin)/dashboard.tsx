@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   ImageBackground,
   KeyboardAvoidingView,
   Modal,
@@ -19,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StarRating } from '../../components/ui/StarRating';
 import { Colors } from '../../constants/colors';
 import { useAuth } from '../../context/AuthContext';
+import { notifyUser } from '../../lib/notifications';
 import { supabase } from '../../lib/supabase';
 import { Assignment } from '../../types';
 
@@ -52,6 +54,8 @@ export default function AdminDashboard() {
   const [acceptedStaff, setAcceptedStaff] = useState<AcceptedStaff[]>([]);
   const [ratingState, setRatingState] = useState<Record<string, RatingState>>({});
   const [closing, setClosing] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
 
   async function fetchData() {
@@ -79,6 +83,7 @@ export default function AdminDashboard() {
     setModalLoading(true);
     setAcceptedStaff([]);
     setRatingState({});
+    setActionError(null);
 
     const [{ data: apps }, { data: ratings }] = await Promise.all([
       supabase
@@ -92,10 +97,10 @@ export default function AdminDashboard() {
         .eq('assignment_id', a.id),
     ]);
 
-    setAcceptedStaff((apps as AcceptedStaff[]) ?? []);
+    setAcceptedStaff((apps as unknown as AcceptedStaff[]) ?? []);
 
     const state: Record<string, RatingState> = {};
-    (apps as AcceptedStaff[] ?? []).forEach(app => {
+    (apps as unknown as AcceptedStaff[] ?? []).forEach(app => {
       const existing = ratings?.find(r => r.staff_id === app.staff_id);
       state[app.staff_id] = {
         stars: existing?.rating ?? 0,
@@ -111,15 +116,61 @@ export default function AdminDashboard() {
   async function closeAssignment() {
     if (!selected) return;
     setClosing(true);
-    await supabase
+    setActionError(null);
+
+    const { error } = await supabase
       .from('assignments')
       .update({ status: 'closed' })
       .eq('id', selected.id);
+
+    setClosing(false);
+
+    if (error) { setActionError(error.message); return; }
+
     setAssignments(prev =>
       prev.map(a => a.id === selected.id ? { ...a, status: 'closed' } : a)
     );
     setSelected(prev => prev ? { ...prev, status: 'closed' } : prev);
-    setClosing(false);
+  }
+
+  async function cancelAssignment() {
+    if (!selected) return;
+    setCancelling(true);
+    setActionError(null);
+
+    const { error } = await supabase
+      .from('assignments')
+      .update({ status: 'cancelled' })
+      .eq('id', selected.id);
+
+    setCancelling(false);
+
+    if (error) { setActionError(error.message); return; }
+
+    setAssignments(prev =>
+      prev.map(a => a.id === selected.id ? { ...a, status: 'cancelled' } : a)
+    );
+    setSelected(prev => prev ? { ...prev, status: 'cancelled' } : prev);
+
+    acceptedStaff.forEach(app => {
+      notifyUser(
+        app.staff_id,
+        'Uppdrag inställt',
+        `"${selected.title}" den ${selected.date} har ställts in.`,
+      );
+    });
+  }
+
+  function confirmCancelAssignment() {
+    if (!selected) return;
+    Alert.alert(
+      'Ställ in uppdrag?',
+      `"${selected.title}" markeras som inställt${acceptedStaff.length ? ` och ${acceptedStaff.length} personal meddelas` : ''}. Detta går inte att ångra.`,
+      [
+        { text: 'Avbryt', style: 'cancel' },
+        { text: 'Ställ in', style: 'destructive', onPress: cancelAssignment },
+      ],
+    );
   }
 
   async function saveRating(staffId: string) {
@@ -128,14 +179,21 @@ export default function AdminDashboard() {
     if (!rs || rs.stars === 0) return;
 
     setRatingState(prev => ({ ...prev, [staffId]: { ...prev[staffId], saving: true } }));
+    setActionError(null);
 
-    await supabase.from('staff_ratings').upsert({
+    const { error } = await supabase.from('staff_ratings').upsert({
       staff_id: staffId,
       assignment_id: selected.id,
       rated_by: session.user.id,
       rating: rs.stars,
       note: rs.note.trim() || null,
     });
+
+    if (error) {
+      setRatingState(prev => ({ ...prev, [staffId]: { ...prev[staffId], saving: false } }));
+      setActionError(error.message);
+      return;
+    }
 
     setRatingState(prev => ({
       ...prev,
@@ -160,7 +218,7 @@ export default function AdminDashboard() {
             colors={['rgba(10,22,40,0.90)', 'rgba(14,34,64,0.75)']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFillObject}
+            style={StyleSheet.absoluteFill}
           />
           <View style={styles.heroBubble1} />
           <View style={styles.heroBubble2} />
@@ -258,18 +316,45 @@ export default function AdminDashboard() {
                 </View>
               )}
 
-              {/* Close assignment */}
+              {actionError && (
+                <View style={styles.actionErrorBox}>
+                  <Text style={styles.actionErrorText}>{actionError}</Text>
+                </View>
+              )}
+
+              {/* Close / cancel assignment */}
               {selected?.status === 'open' && (
-                <TouchableOpacity
-                  style={styles.closeAssignmentBtn}
-                  onPress={closeAssignment}
-                  disabled={closing}
-                  activeOpacity={0.8}
-                >
-                  {closing
-                    ? <ActivityIndicator color={Colors.accent} />
-                    : <Text style={styles.closeAssignmentText}>Stäng uppdrag</Text>}
-                </TouchableOpacity>
+                <View style={styles.actionRow}>
+                  <TouchableOpacity
+                    style={[styles.closeAssignmentBtn, { flex: 1 }]}
+                    onPress={closeAssignment}
+                    disabled={closing || cancelling}
+                    activeOpacity={0.8}
+                  >
+                    {closing
+                      ? <ActivityIndicator color={Colors.accent} />
+                      : <Text style={styles.closeAssignmentText}>Stäng uppdrag</Text>}
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[styles.cancelAssignmentBtn, { flex: 1 }]}
+                    onPress={confirmCancelAssignment}
+                    disabled={closing || cancelling}
+                    activeOpacity={0.8}
+                  >
+                    {cancelling
+                      ? <ActivityIndicator color={Colors.error} />
+                      : <Text style={styles.cancelAssignmentText}>Ställ in</Text>}
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {selected?.status === 'cancelled' && (
+                <View style={styles.cancelledNotice}>
+                  <Text style={styles.cancelledNoticeText}>
+                    Detta uppdrag är inställt. {acceptedStaff.length > 0 ? `${acceptedStaff.length} personal meddelades.` : ''}
+                  </Text>
+                </View>
               )}
 
               {/* Rating section */}
@@ -473,15 +558,39 @@ const styles = StyleSheet.create({
   rowLabel: { fontSize: 13, color: Colors.textMuted },
   rowValue: { fontSize: 13, fontWeight: '500', color: Colors.textPrimary, flex: 1, textAlign: 'right' },
 
+  actionRow: { flexDirection: 'row', gap: 10, marginBottom: 20 },
   closeAssignmentBtn: {
     borderWidth: 1.5,
     borderColor: Colors.accent,
     borderRadius: 12,
     paddingVertical: 14,
     alignItems: 'center',
-    marginBottom: 20,
   },
   closeAssignmentText: { color: Colors.accent, fontWeight: '700', fontSize: 15 },
+  cancelAssignmentBtn: {
+    borderWidth: 1.5,
+    borderColor: Colors.error,
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  cancelAssignmentText: { color: Colors.error, fontWeight: '700', fontSize: 15 },
+  cancelledNotice: {
+    backgroundColor: Colors.errorBg,
+    borderRadius: 12,
+    padding: 14,
+    marginBottom: 20,
+  },
+  cancelledNoticeText: { color: Colors.error, fontSize: 13, fontWeight: '600' },
+  actionErrorBox: {
+    backgroundColor: Colors.errorBg,
+    borderWidth: 1,
+    borderColor: Colors.error,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 16,
+  },
+  actionErrorText: { fontSize: 13, color: Colors.error },
 
   ratingSection: { marginTop: 4 },
   ratingSectionTitle: {

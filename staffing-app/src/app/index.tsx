@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Link, router } from 'expo-router';
 import React from 'react';
 import { ImageBackground, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Screen } from '../components/ui/Screen';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Logo } from '../components/ui/Logo';
 import { Colors } from '../constants/colors';
 
@@ -21,7 +21,7 @@ export default function LandingScreen() {
   }
 
   return (
-    <Screen edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
       <ScrollView contentContainerStyle={styles.container} bounces={false}>
         <View style={styles.hero}>
           <Logo theme="dark" size="lg" />
@@ -55,14 +55,15 @@ export default function LandingScreen() {
         </TouchableOpacity>
 
         <Link href="/(auth)/login" style={styles.loginLink}>
-          Jobbar du hos oss? Logga in
+          Har du redan ett konto? Logga in
         </Link>
       </ScrollView>
-    </Screen>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: Colors.primary },
   container: { flexGrow: 1, alignItems: 'center', paddingTop: 48, paddingBottom: 40, paddingHorizontal: 20 },
 
   hero: { alignItems: 'center', gap: 10, marginBottom: 32 },

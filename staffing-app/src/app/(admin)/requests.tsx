@@ -18,6 +18,7 @@ import { Button } from '../../components/ui/Button';
 import { DateInput } from '../../components/ui/DateInput';
 import { Input } from '../../components/ui/Input';
 import { TimeInput } from '../../components/ui/TimeInput';
+import { Colors } from '../../constants/colors';
 import { useAuth } from '../../context/AuthContext';
 import { notifyAllStaff } from '../../lib/notifications';
 import { supabase } from '../../lib/supabase';
@@ -31,9 +32,9 @@ interface MatchedStaff {
 }
 
 const STATUS_LABELS: Record<string, { label: string; color: string; bg: string }> = {
-  pending:  { label: 'Ny',        color: '#92400e', bg: '#fef3c7' },
-  approved: { label: 'Hanterad', color: '#065f46', bg: '#d1fae5' },
-  rejected: { label: 'Avvisad',  color: '#991b1b', bg: '#fee2e2' },
+  pending:  { label: 'Ny',       color: Colors.warning, bg: Colors.warningBg },
+  approved: { label: 'Hanterad', color: Colors.success, bg: Colors.successBg },
+  rejected: { label: 'Avvisad',  color: Colors.error,   bg: Colors.errorBg },
 };
 
 const ROLES = ['Servitör', 'Bartender', 'Värd'];
@@ -63,6 +64,7 @@ export default function AdminRequestsScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [rejecting, setRejecting] = useState(false);
+  const [rejectError, setRejectError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
 
@@ -113,6 +115,7 @@ export default function AdminRequestsScreen() {
     setSelected(req);
     setShowForm(false);
     setSubmitSuccess(false);
+    setRejectError(null);
     // Pre-fill form
     setTitle(`${req.event_type} – ${req.event_date}`);
     setDate(req.event_date);
@@ -173,10 +176,16 @@ export default function AdminRequestsScreen() {
     }
 
     // Mark request as approved and link it to the new assignment
-    await supabase
+    const { error: linkError } = await supabase
       .from('customer_requests')
       .update({ status: 'approved', assignment_id: created?.id ?? null })
       .eq('id', selected.id);
+
+    if (linkError) {
+      setFormErrors({ submit: linkError.message });
+      setSubmitting(false);
+      return;
+    }
 
     notifyAllStaff(
       'Nytt uppdrag tillgängligt!',
@@ -191,13 +200,20 @@ export default function AdminRequestsScreen() {
   async function rejectRequest() {
     if (!selected) return;
     setRejecting(true);
+    setRejectError(null);
 
-    await supabase
+    const { error } = await supabase
       .from('customer_requests')
       .update({ status: 'rejected' })
       .eq('id', selected.id);
 
     setRejecting(false);
+
+    if (error) {
+      setRejectError(error.message);
+      return;
+    }
+
     setSelected(prev => prev ? { ...prev, status: 'rejected' } : prev);
     setRequests(prev => prev.map(r => r.id === selected.id ? { ...r, status: 'rejected' } : r));
   }
@@ -216,7 +232,7 @@ export default function AdminRequestsScreen() {
   if (loading) {
     return (
       <Screen>
-        <View style={styles.center}><ActivityIndicator size="large" color="#1a1a2e" /></View>
+        <View style={styles.center}><ActivityIndicator size="large" color={Colors.accent} /></View>
       </Screen>
     );
   }
@@ -225,12 +241,12 @@ export default function AdminRequestsScreen() {
     <Screen>
       <ScrollView
         contentContainerStyle={styles.container}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={Colors.accent} />}
       >
         <TextInput
           style={styles.searchInput}
           placeholder="Sök på event, kund eller plats..."
-          placeholderTextColor="#9ca3af"
+          placeholderTextColor={Colors.textMuted}
           value={search}
           onChangeText={setSearch}
         />
@@ -329,6 +345,12 @@ export default function AdminRequestsScreen() {
                 {selected?.description && <Row label="Info" value={selected.description} />}
               </View>
 
+              {rejectError && (
+                <View style={styles.errorBox}>
+                  <Text style={styles.errorBoxText}>{rejectError}</Text>
+                </View>
+              )}
+
               {submitSuccess ? (
                 <View style={styles.successBox}>
                   <Text style={styles.successIcon}>✓</Text>
@@ -353,7 +375,7 @@ export default function AdminRequestsScreen() {
                       activeOpacity={0.8}
                     >
                       {rejecting
-                        ? <ActivityIndicator color="#ef4444" />
+                        ? <ActivityIndicator color={Colors.error} />
                         : <Text style={styles.rejectRequestText}>Avvisa förfrågan</Text>}
                     </TouchableOpacity>
                   )}
@@ -456,19 +478,18 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f5f5f7' },
-  flex: { flex: 1 },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  flex: { flex: 1 },
   container: { padding: 16, paddingBottom: 40 },
   searchInput: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: Colors.border,
     paddingHorizontal: 14,
     height: 46,
     fontSize: 14,
-    color: '#111827',
+    color: Colors.textPrimary,
     marginBottom: 12,
   },
   filterRow: { flexDirection: 'row', gap: 8, marginBottom: 16, flexWrap: 'wrap' },
@@ -477,37 +498,40 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
-    backgroundColor: '#fff',
+    borderColor: Colors.border,
+    backgroundColor: Colors.card,
   },
-  filterPillActive: { backgroundColor: '#1a1a2e', borderColor: '#1a1a2e' },
-  filterPillText: { fontSize: 12, fontWeight: '600', color: '#4b5563' },
+  filterPillActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  filterPillText: { fontSize: 12, fontWeight: '600', color: Colors.textSecondary },
   filterPillTextActive: { color: '#fff' },
 
-  emptyBox: { marginTop: 80, alignItems: 'center' },
-  emptyTitle: { fontSize: 17, fontWeight: '700', color: '#374151' },
-  emptyText: { fontSize: 13, color: '#9ca3af', marginTop: 4 },
+  emptyBox: { marginTop: 80, alignItems: 'center', gap: 6, backgroundColor: Colors.card, borderRadius: 16, padding: 32 },
+  emptyTitle: { fontSize: 17, fontWeight: '700', color: Colors.textPrimary },
+  emptyText: { fontSize: 13, color: Colors.textMuted },
   card: {
-    backgroundColor: '#fff',
+    backgroundColor: Colors.card,
     borderRadius: 14,
     padding: 16,
     marginBottom: 12,
-    shadowColor: '#000',
-    shadowOpacity: 0.05,
-    shadowRadius: 8,
-    elevation: 2,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    shadowColor: Colors.primary,
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10 },
   cardTitleRow: { flex: 1, marginRight: 8 },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#111827' },
-  cardCustomer: { fontSize: 12, color: '#6b7280', marginTop: 2 },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
+  cardCustomer: { fontSize: 12, color: Colors.textMuted, marginTop: 2 },
   badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 20 },
   badgeText: { fontSize: 12, fontWeight: '600' },
   cardMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
-  metaText: { fontSize: 12, color: '#4b5563' },
-  cardDesc: { fontSize: 12, color: '#9ca3af', marginTop: 4 },
+  metaText: { fontSize: 12, color: Colors.textSecondary },
+  cardDesc: { fontSize: 12, color: Colors.textMuted, marginTop: 4 },
   // Modal
-  modalSafe: { flex: 1, backgroundColor: '#fff' },
+  modalSafe: { flex: 1, backgroundColor: Colors.background },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -515,36 +539,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 16,
     borderBottomWidth: 1,
-    borderBottomColor: '#f3f4f6',
+    borderBottomColor: Colors.border,
   },
-  modalTitle: { fontSize: 20, fontWeight: '800', color: '#111827' },
+  modalTitle: { fontSize: 20, fontWeight: '800', color: Colors.textPrimary, flex: 1, marginRight: 12 },
   closeBtn: { padding: 4 },
-  closeBtnText: { fontSize: 18, color: '#6b7280' },
+  closeBtnText: { fontSize: 18, color: Colors.textMuted },
   modalBody: { padding: 20, paddingBottom: 48 },
   summaryCard: {
-    backgroundColor: '#f9fafb',
+    backgroundColor: Colors.card,
     borderRadius: 12,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: Colors.border,
   },
-  summaryTitle: { fontSize: 13, fontWeight: '700', color: '#6b7280', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 },
+  summaryTitle: { fontSize: 13, fontWeight: '700', color: Colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 10 },
   row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
-  rowLabel: { fontSize: 13, color: '#6b7280' },
-  rowValue: { fontSize: 13, fontWeight: '500', color: '#111827', flex: 1, textAlign: 'right' },
+  rowLabel: { fontSize: 13, color: Colors.textMuted },
+  rowValue: { fontSize: 13, fontWeight: '500', color: Colors.textPrimary, flex: 1, textAlign: 'right' },
   rejectRequestBtn: {
-    backgroundColor: '#fef2f2',
+    backgroundColor: Colors.errorBg,
     borderWidth: 1.5,
-    borderColor: '#fca5a5',
+    borderColor: Colors.error,
     borderRadius: 12,
     padding: 14,
     alignItems: 'center',
     marginBottom: 12,
   },
-  rejectRequestText: { color: '#b91c1c', fontWeight: '700', fontSize: 14 },
+  rejectRequestText: { color: Colors.error, fontWeight: '700', fontSize: 14 },
   toggleFormBtn: {
-    backgroundColor: '#1a1a2e',
+    backgroundColor: Colors.primary,
     borderRadius: 12,
     padding: 14,
     alignItems: 'center',
@@ -552,38 +576,38 @@ const styles = StyleSheet.create({
   },
   toggleFormText: { color: '#fff', fontWeight: '600', fontSize: 14 },
   assignmentForm: {
-    backgroundColor: '#f9fafb',
+    backgroundColor: Colors.card,
     borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: '#e5e7eb',
+    borderColor: Colors.border,
   },
-  formTitle: { fontSize: 16, fontWeight: '700', color: '#111827', marginBottom: 16 },
-  fieldLabel: { fontSize: 14, fontWeight: '500', color: '#374151', marginBottom: 8 },
+  formTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary, marginBottom: 16 },
+  fieldLabel: { fontSize: 14, fontWeight: '500', color: Colors.textSecondary, marginBottom: 8 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 16 },
-  pill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: '#e5e7eb', backgroundColor: '#fff' },
-  pillActive: { backgroundColor: '#1a1a2e', borderColor: '#1a1a2e' },
-  pillText: { fontSize: 14, color: '#374151', fontWeight: '500' },
+  pill: { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1.5, borderColor: Colors.border, backgroundColor: Colors.background },
+  pillActive: { backgroundColor: Colors.primary, borderColor: Colors.primary },
+  pillText: { fontSize: 14, color: Colors.textSecondary, fontWeight: '500' },
   pillTextActive: { color: '#fff' },
   staffRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#e5e7eb', alignItems: 'center', justifyContent: 'center' },
-  stepBtnText: { fontSize: 20, color: '#1a1a2e', fontWeight: '600', lineHeight: 22 },
-  stepValue: { fontSize: 18, fontWeight: '700', color: '#111827', minWidth: 24, textAlign: 'center' },
+  stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: Colors.inputBg, alignItems: 'center', justifyContent: 'center' },
+  stepBtnText: { fontSize: 20, color: Colors.primary, fontWeight: '600', lineHeight: 22 },
+  stepValue: { fontSize: 18, fontWeight: '700', color: Colors.textPrimary, minWidth: 24, textAlign: 'center' },
   availabilityBadge: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: Colors.accentLight,
     borderRadius: 10,
-    padding: 10,
+    padding: 12,
     marginBottom: 14,
     borderWidth: 1,
-    borderColor: '#bfdbfe',
+    borderColor: Colors.accent,
   },
-  availabilityText: { fontSize: 13, color: '#1e40af', fontWeight: '600' },
-  errorText: { fontSize: 12, color: '#ef4444', marginBottom: 10, marginTop: -8 },
-  errorBox: { backgroundColor: '#fef2f2', borderWidth: 1, borderColor: '#fca5a5', borderRadius: 10, padding: 12, marginBottom: 14 },
-  errorBoxText: { fontSize: 13, color: '#b91c1c' },
+  availabilityText: { fontSize: 13, color: Colors.accentDark, fontWeight: '600' },
+  errorText: { fontSize: 12, color: Colors.error, marginBottom: 10, marginTop: -8 },
+  errorBox: { backgroundColor: Colors.errorBg, borderWidth: 1, borderColor: Colors.error, borderRadius: 10, padding: 12, marginBottom: 14 },
+  errorBoxText: { fontSize: 13, color: Colors.error },
   successBox: { alignItems: 'center', paddingVertical: 32 },
-  successIcon: { fontSize: 48, color: '#16a34a', marginBottom: 12 },
-  successTitle: { fontSize: 22, fontWeight: '800', color: '#111827', marginBottom: 6 },
-  successText: { fontSize: 14, color: '#6b7280', textAlign: 'center' },
+  successIcon: { fontSize: 48, color: Colors.success, marginBottom: 12 },
+  successTitle: { fontSize: 22, fontWeight: '800', color: Colors.textPrimary, marginBottom: 6 },
+  successText: { fontSize: 14, color: Colors.textMuted, textAlign: 'center' },
 });

@@ -60,7 +60,7 @@ export default function SignupScreen() {
     }
 
     setMessage({
-      text: 'Konto skapat! Du kan nu logga in.',
+      text: 'Konto skapat! Om du behöver bekräfta din e-post ser du en länk i din inkorg — annars kan du logga in direkt.',
       type: 'success',
     });
   }

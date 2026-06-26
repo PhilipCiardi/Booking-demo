@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: 'transparent' },
   container: { padding: 16, paddingBottom: 40 },
 
-  emptyBox: { marginTop: 60, alignItems: 'center', gap: 8 },
+  emptyBox: { marginTop: 60, alignItems: 'center', gap: 8, backgroundColor: Colors.card, borderRadius: 16, padding: 32 },
   emptyIcon: { fontSize: 40 },
   emptyTitle: { fontSize: 16, fontWeight: '700', color: Colors.textPrimary },
   emptyText: { fontSize: 13, color: Colors.textMuted },
