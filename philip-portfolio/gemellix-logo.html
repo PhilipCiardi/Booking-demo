@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gemellix — Logo</title>
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 52px;
+    user-select: none;
+  }
+
+  .mark {
+    width: 220px;
+    height: 220px;
+    object-fit: contain;
+    animation: glow-pulse 3.8s ease-in-out infinite;
+  }
+
+  @keyframes glow-pulse {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 3px  rgba(255,216,107,0.85))
+        drop-shadow(0 0 10px rgba(212,175,55,0.55))
+        drop-shadow(0 0 28px rgba(212,175,55,0.32))
+        drop-shadow(0 0 60px rgba(166,124,0,0.16));
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 5px  rgba(255,226,140,1))
+        drop-shadow(0 0 16px rgba(255,216,107,0.7))
+        drop-shadow(0 0 42px rgba(212,175,55,0.45))
+        drop-shadow(0 0 90px rgba(166,124,0,0.24));
+    }
+  }
+
+  .wordmark {
+    font-family: "Syncopate", sans-serif;
+    font-weight: 400;
+    font-size: 13px;
+    letter-spacing: 0.58em;
+    color: #ffffff;
+    text-transform: uppercase;
+    animation: text-breathe 3.8s ease-in-out infinite;
+  }
+
+  @keyframes text-breathe {
+    0%, 100% { opacity: 0.72; }
+    50%       { opacity: 0.90; }
+  }
+</style>
+</head>
+<body>
+
+<div class="logo">
+
+  <img class="mark" src="media/logo-silver.png" alt="Gemellix" />
+
+  <span class="wordmark">Gemellix</span>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gemellix · App & Webb Utvecklare</title>
+<meta name="description" content="Gemellix · App & Webb Utvecklare i Stockholm. Mobilappar, webbsidor och AI-lösningar." />
+
+<link rel="icon" type="image/png" href="media/favicon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://gemellix.se/" />
+<meta property="og:title" content="Gemellix · App & Webb Utvecklare" />
+<meta property="og:description" content="Gemellix · App & Webb Utvecklare i Stockholm. Mobilappar, webbsidor och AI-lösningar." />
+<meta property="og:image" content="https://gemellix.se/og-image.svg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Gemellix · App & Webb Utvecklare" />
+<meta name="twitter:description" content="Gemellix · App & Webb Utvecklare i Stockholm. Mobilappar, webbsidor och AI-lösningar." />
+<meta name="twitter:image" content="https://gemellix.se/og-image.svg" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Philip Ciardi",
+  "alternateName": "Gemellix",
+  "jobTitle": "App- och webbutvecklare",
+  "description": "Fristående app- och webbutvecklare i Stockholm, driver Gemellix.",
+  "url": "https://gemellix.se/",
+  "image": "https://gemellix.se/media/logo-silver.png",
+  "sameAs": [
+    "https://www.linkedin.com/in/philip-ciardi-38a222220",
+    "https://github.com/PhilipCiardi",
+    "https://velorashop.se/"
+  ],
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Stockholm",
+    "addressCountry": "SE"
+  },
+  "knowsAbout": ["React Native", "Expo", "TypeScript", "Supabase", "JavaScript", "App-utveckling", "Webbutveckling"]
+}
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Inter:wght@300;400;500;600&family=Michroma&family=Orbitron:wght@300&family=Genos:wght@300;500;600;700&family=Syncopate:wght@400&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --bg-soft: #101010;
+    --text: rgba(255,255,255,0.97);
+    --text-dim: rgba(255,255,255,0.78);
+    --text-faint: rgba(255,255,255,0.58);
+    --accent: #9ea3a8;
+    --accent-soft: rgba(158,163,168,0.18);
+    --line: rgba(255,255,255,0.24);
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-curtain: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; background: var(--bg); scrollbar-gutter: stable; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.7), 0 1px 3px rgba(0,0,0,0.8);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body.is-loading { overflow: hidden; height: 100vh; }
+
+  ::selection { background: var(--accent); color: #0a0a0a; }
+
+  h1, h2, h3 {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  img, canvas, video { display: block; }
+
+  /* ---------- intro ---------- */
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 10001;
+    background: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: opacity 0.4s ease, visibility 0.4s;
+  }
+
+  .intro.done {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .intro-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .intro-stage.visible { opacity: 1; }
+
+  .intro-word {
+    font-family: "Syncopate", sans-serif;
+    font-weight: 400;
+    font-size: 6vw;
+    letter-spacing: 0.4em;
+    margin-right: -0.4em;
+    color: #fff;
+  }
+
+  .intro-word span {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.32s ease, transform 0.32s ease;
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+
+  .intro-stage.visible .intro-word span {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .intro-mark-big {
+    position: relative;
+    width: min(56vw, 380px);
+    height: min(56vw, 380px);
+    will-change: transform, opacity;
+    transition: transform 0.7s cubic-bezier(.6,0,1,1), opacity 0.6s cubic-bezier(.6,0,1,1) 0.1s;
+  }
+
+  .intro-mark-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .intro-mark-big.flying {
+    animation: none;
+    transform: scale(10);
+    opacity: 0;
+  }
+  .intro-mark-big.flying .intro-mark-img {
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.85)) drop-shadow(0 0 40px rgba(200,205,210,0.5));
+  }
+
+  .intro-mark-big.sweeping .intro-mark-img {
+    animation: glow-charge 1.4s ease-out forwards;
+  }
+
+  .ripple {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    filter: blur(3px) drop-shadow(0 0 6px rgba(205,210,215,0.6));
+  }
+
+  .intro-mark-big.sweeping .ripple {
+    animation: ripple-wave 1.6s ease-out infinite;
+  }
+
+  .ripple-2 { animation-delay: 0.5s !important; }
+  .ripple-3 { animation-delay: 1s !important; }
+
+  @keyframes ripple-wave {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.32); opacity: 0; }
+  }
+
+  @keyframes glow-charge {
+    0% {
+      filter:
+        drop-shadow(0 0 2px rgba(170,175,180,0.35))
+        drop-shadow(0 0 8px rgba(150,155,160,0.2));
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 6px rgba(225,230,235,0.8))
+        drop-shadow(0 0 26px rgba(200,205,210,0.6))
+        drop-shadow(0 0 55px rgba(150,155,160,0.4));
+    }
+    100% {
+      filter:
+        drop-shadow(0 0 10px rgba(255,255,255,1))
+        drop-shadow(0 0 38px rgba(225,230,235,0.85))
+        drop-shadow(0 0 85px rgba(180,185,190,0.6))
+        drop-shadow(0 0 150px rgba(150,155,160,0.35));
+    }
+  }
+
+  /* ---------- background ---------- */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+    will-change: transform;
+  }
+
+  .orb-1 {
+    width: 50vw; height: 50vw;
+    top: -14%; left: -12%;
+    background: radial-gradient(circle, rgba(76,29,149,0.28), transparent 70%);
+    animation: orbFloat1 44s ease-in-out infinite alternate;
+  }
+
+  .orb-2 {
+    width: 44vw; height: 44vw;
+    bottom: -16%; right: -10%;
+    background: radial-gradient(circle, rgba(30,58,138,0.24), transparent 70%);
+    animation: orbFloat2 52s ease-in-out infinite alternate;
+  }
+
+  .orb-3 {
+    width: 34vw; height: 34vw;
+    top: 32%; left: 48%;
+    background: radial-gradient(circle, rgba(49,21,94,0.2), transparent 70%);
+    animation: orbFloat3 58s ease-in-out infinite alternate;
+  }
+
+  @keyframes orbFloat1 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(8vw, 10vh) scale(1.15); }
+    100% { transform: translate(-5vw, 5vh) scale(0.95); }
+  }
+
+  @keyframes orbFloat2 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(-9vw, -8vh) scale(1.1); }
+    100% { transform: translate(4vw, -4vh) scale(0.92); }
+  }
+
+  @keyframes orbFloat3 {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(6vw, -10vh) scale(1.2); }
+    100% { transform: translate(-7vw, 4vh) scale(0.9); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb { animation: none; }
+  }
+
+  #particles { position: fixed; inset: 0; z-index: 0; }
+
+  /* ---------- layout helpers ---------- */
+  section { position: relative; z-index: 2; padding: 112px 8vw; }
+
+  .glass-panel {
+    background: rgba(200,205,210,0.32);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(200,205,210,0.28);
+    border-radius: 18px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--accent); }
+
+  .line-mask { display: block; overflow: hidden; }
+
+  .line-inner {
+    display: block;
+    transform: translateY(110%);
+    opacity: 0;
+    transition: transform 1s var(--ease), opacity 1s var(--ease);
+    transition-delay: var(--ld, 0s);
+  }
+
+  .in-view .line-inner, .is-loaded .hero .line-inner {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .reveal-up, .reveal-left, .reveal-right {
+    opacity: 0;
+    transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+
+  .reveal-up { transform: translateY(40px); }
+  .reveal-left { transform: translateX(-50px); }
+  .reveal-right { transform: translateX(50px); }
+
+  .in-view.reveal-up, .in-view .reveal-up,
+  .in-view.reveal-left, .in-view .reveal-left,
+  .in-view.reveal-right, .in-view .reveal-right {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .reveal-section {
+    opacity: 0;
+    transform: translateY(60px);
+    transition: opacity 1.2s var(--ease), transform 1.2s var(--ease);
+  }
+
+  .reveal-section.in-view { opacity: 1; transform: translateY(0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line-inner, .reveal-up, .reveal-left, .reveal-right, .reveal-section {
+      transition-duration: 0.01s !important;
+    }
+  }
+
+  /* ---------- nav ---------- */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 10002;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 8vw;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    opacity: 1;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  header.pre-intro {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .logo { display: flex; align-items: center; gap: 20px; transition: opacity 0.3s var(--ease); }
+  .logo:hover { opacity: 0.8; }
+  .logo-mark {
+    width: clamp(40px, 4vw, 52px);
+    height: clamp(40px, 4vw, 52px);
+    object-fit: contain;
+    flex-shrink: 0;
+    animation: logo-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes logo-pulse {
+    0%, 100% {
+      filter: drop-shadow(0 0 1px rgba(255,255,255,0.5)) drop-shadow(0 0 3px rgba(200,205,210,0.35)) drop-shadow(0 0 5px rgba(200,205,210,0.18));
+    }
+    50% {
+      filter: drop-shadow(0 0 2px rgba(255,255,255,0.8)) drop-shadow(0 0 5px rgba(200,205,210,0.55)) drop-shadow(0 0 8px rgba(200,205,210,0.3));
+    }
+  }
+  .logo-word {
+    font-family: "Genos", sans-serif;
+    font-weight: 600;
+    font-size: clamp(1.4rem, 2.4vw, 1.8rem);
+    letter-spacing: 0.35em;
+    padding-right: 0.35em;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    text-transform: uppercase;
+  }
+
+  .logo-word span {
+    display: inline-block;
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transition-delay: calc(var(--i-out, 0) * 35ms);
+  }
+
+  header.name-hidden .logo-word span {
+    opacity: 0;
+    transform: translateX(10px);
+    transition-delay: calc(var(--i-in, 0) * 35ms);
+    pointer-events: none;
+  }
+
+  /* ---------- header actions (lang toggle + menu) ---------- */
+  .header-actions { display: flex; align-items: center; gap: 20px; }
+
+  .lang-toggle {
+    appearance: none;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: "Genos", sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 7px 15px;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  }
+  .lang-toggle:hover { background: var(--accent-soft); color: var(--accent); }
+
+  /* ---------- menu trigger + overlay ---------- */
+  .menu-toggle {
+    appearance: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: "Genos", sans-serif;
+    font-weight: 600;
+    font-size: 20px;
+    letter-spacing: 0.3em;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    text-transform: uppercase;
+    padding: 10px calc(4px + 0.3em) 10px 4px;
+    z-index: 210;
+    position: relative;
+  }
+
+  .menu-toggle .menu-label-close { display: none; }
+  .menu-toggle.open .menu-label-open { display: none; }
+  .menu-toggle.open .menu-label-close { display: inline; }
+
+  .menu-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease), visibility 0.4s;
+  }
+
+  .menu-overlay.open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .menu-overlay ul {
+    list-style: none;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px 48px;
+  }
+
+  .menu-overlay li { padding: 4px 0; }
+
+  .menu-overlay a {
+    display: inline-block;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-weight: 500;
+    font-size: clamp(16px, 1.6vw, 20px);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-shadow: 0 0 0 rgba(255,255,255,0);
+    transform: translateY(24px) scale(1);
+    opacity: 0;
+    transition: color 0.3s var(--ease), text-shadow 0.3s var(--ease), transform 0.3s var(--ease), opacity 0.5s var(--ease);
+  }
+
+  .menu-overlay.open a {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    transition-delay: calc(var(--i, 0) * 80ms + 0.1s);
+  }
+
+  .menu-overlay.open a:hover {
+    color: #ffffff;
+    text-shadow: 0 0 24px rgba(255,255,255,0.6);
+    transform: translateY(0) scale(1.08);
+    transition-delay: 0s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-overlay { transition-duration: 0.01s !important; }
+  }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; overflow: hidden; }
+
+  .hero-video-wrap { position: fixed; inset: 0; z-index: 0; overflow: hidden; }
+  .hero-video-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(10,10,10,0.4);
+  }
+
+  .hero-text-glow {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(1200px, 94vw);
+    height: 68vh;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.32) 45%, transparent 72%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .space-bg {
+    position: absolute;
+    inset: 0;
+    background-image: url("media/hero-bg.jpg");
+    background-size: cover;
+    background-position: center center;
+    filter: saturate(0.8);
+  }
+
+  .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; padding: 0 8vw; }
+  .hero-kicker { font-size: 14px; letter-spacing: 0.18em; text-transform: uppercase; color: #ffffff; margin-bottom: 28px; overflow: hidden; }
+
+  .hero h1 { font-family: "Bricolage Grotesque", sans-serif; font-weight: 400; font-size: clamp(30px, 4.6vw, 56px); line-height: 1.2; max-width: 820px; margin-bottom: 20px; }
+
+  .typewrap { min-height: 56px; max-width: 700px; display: flex; align-items: center; opacity: 0; transition: opacity 0.8s var(--ease); }
+  .is-loaded .typewrap { opacity: 1; }
+  .typed { font-family: "Bricolage Grotesque", sans-serif; font-size: clamp(17px, 2vw, 24px); font-weight: 400; line-height: 1.55; color: rgba(255,255,255,0.85); }
+  .typed-cursor { display: inline-block; width: 2px; height: 1.1em; background: var(--accent); margin-left: 4px; vertical-align: -0.18em; animation: blink 0.9s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .hero-cta { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; margin-top: 34px; }
+  .btn-primary, .btn-secondary {
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 15px 28px;
+    border-radius: 999px;
+    transition: transform 0.35s var(--ease), background 0.35s var(--ease), color 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #0a0a0a;
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-3px); background: #d2d6d9; box-shadow: 0 10px 28px rgba(0,0,0,0.4); }
+  .btn-secondary {
+    background: rgba(200,205,210,0.1);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--text);
+    border: 1.5px solid rgba(200,205,210,0.45);
+  }
+  .btn-secondary:hover { transform: translateY(-3px); background: rgba(200,205,210,0.18); border-color: rgba(200,205,210,0.6); }
+
+  .hero-meta { margin-top: 50px; display: flex; justify-content: center; gap: 70px; flex-wrap: wrap; }
+  .hero-meta div { padding-top: 16px; min-width: 140px; }
+  .hero-meta .num { font-family: "Bricolage Grotesque", sans-serif; font-size: 26px; color: var(--text); display: block; margin-bottom: 4px; }
+  .hero-meta .label { font-size: 13px; color: var(--text-faint); }
+
+  .scroll-hint { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+  .scroll-line { width: 1px; height: 46px; background: linear-gradient(to bottom, var(--accent), transparent); animation: scrollpulse 2s ease-in-out infinite; }
+  @keyframes scrollpulse { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+  /* ---------- about ---------- */
+  .about-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 60px; }
+  .about-text { padding: 28px 30px; }
+  .about-grid h2 { font-size: clamp(32px, 4vw, 48px); line-height: 1.1; }
+  .about-text p { font-size: 19px; line-height: 1.75; color: var(--text-dim); margin-bottom: 16px; max-width: 560px; }
+  .about-text strong { color: var(--text); font-weight: 500; }
+
+  .check-list { list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 0 0 16px; max-width: 560px; }
+  .check-list li { position: relative; padding-left: 28px; font-size: 16px; line-height: 1.55; color: var(--text-dim); }
+  .check-list li::before { content: "\2713"; position: absolute; left: 0; top: 0; color: var(--accent); font-size: 13px; font-weight: 700; }
+
+  /* ---------- section head (shared) ---------- */
+  .section-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 42px; flex-wrap: wrap; gap: 20px; }
+  .section-head h2 { font-size: clamp(32px, 4vw, 48px); }
+  .section-head p { max-width: 360px; color: var(--text-dim); font-size: 16px; line-height: 1.6; }
+  .section-head p.section-head-wide { max-width: 560px; }
+
+  /* ---------- process ---------- */
+  #process { background: rgba(5,5,5,0.4); }
+  .process-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 28px; }
+  .process-step { position: relative; padding: 22px 20px; }
+  .process-index { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 13px; color: var(--accent); letter-spacing: 0.1em; margin-bottom: 10px; }
+  .process-step h3 { font-size: 22px; margin-bottom: 9px; }
+  .process-step p { color: var(--text-dim); font-size: 15px; line-height: 1.65; }
+
+  /* ---------- projects ---------- */
+  .projects-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+  .project-card {
+    position: relative;
+    padding: 31px;
+    overflow: hidden;
+    transition: transform 0.5s var(--ease);
+    min-height: 380px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .project-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 80% 0%, rgba(199,204,209,0.16), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.5s var(--ease);
+  }
+
+  .project-card:hover { transform: translateY(-6px); }
+  .project-card:hover::before { opacity: 1; }
+
+  .project-index { font-family: "Bricolage Grotesque", sans-serif; font-size: 13px; color: var(--text-faint); letter-spacing: 0.1em; }
+  .project-card h3 { font-size: 30px; margin: 18px 0 13px; position: relative; z-index: 2; }
+  .project-card p { color: var(--text-dim); font-size: 16px; line-height: 1.65; max-width: 440px; margin-bottom: 20px; position: relative; z-index: 2; }
+
+  .case-label {
+    display: block;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .case-block { margin-bottom: 13px; }
+  .case-block:last-child { margin-bottom: 0; }
+  .case-block p { font-size: 15px; line-height: 1.6; max-width: 440px; }
+
+  .project-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 21px; position: relative; z-index: 2; }
+  .project-stack { display: flex; gap: 8px; flex-wrap: wrap; }
+  .project-stack span { font-size: 12px; color: var(--text-faint); background: rgba(255,255,255,0.06); padding: 5px 11px; border-radius: 999px; }
+
+  .project-arrow {
+    width: 42px; height: 42px; border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.35s var(--ease), transform 0.35s var(--ease);
+    flex-shrink: 0;
+  }
+  .project-card:hover .project-arrow { background: var(--accent); transform: rotate(45deg); }
+  .project-arrow svg { stroke: var(--text); }
+  .project-card:hover .project-arrow svg { stroke: #0a0a0a; }
+
+  /* ---------- back to top ---------- */
+  .back-to-top {
+    position: fixed;
+    right: 32px;
+    bottom: 32px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    cursor: pointer;
+    z-index: 500;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), background 0.3s var(--ease);
+  }
+  .back-to-top.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .back-to-top:hover { background: var(--accent); color: #0a0a0a; }
+
+  @media (max-width: 600px) {
+    .back-to-top { right: 20px; bottom: 20px; width: 40px; height: 40px; }
+  }
+
+  /* ---------- services ---------- */
+  .services-list { display: flex; flex-direction: column; gap: 13px; }
+  .service-row { position: relative; display: grid; grid-template-columns: 1fr 1fr 50px; align-items: center; gap: 21px; padding: 26px 0; cursor: pointer; transition: padding-left 0.4s var(--ease); }
+  .service-row:hover { padding-left: 13px; }
+  .service-row h3 { font-size: clamp(24px, 3vw, 36px); transition: color 0.3s var(--ease); }
+  .service-row:hover h3 { color: var(--accent); }
+  .service-row p {
+    color: var(--text-dim);
+    font-size: 17px;
+    line-height: 1.65;
+    background: rgba(200,205,210,0.32);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(200,205,210,0.28);
+    border-radius: 18px;
+    padding: 14px 16px;
+  }
+  .service-row .service-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.35s var(--ease), transform 0.35s var(--ease);
+  }
+  .service-row:hover .service-arrow { opacity: 1; transform: translateX(0); }
+
+  .service-detail { display: none; }
+
+  /* ---------- service modal ---------- */
+  .service-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease), visibility 0.4s;
+  }
+  .service-modal.open { opacity: 1; visibility: visible; }
+
+  .service-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5,5,5,0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .service-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    max-height: 80vh;
+    overflow-y: auto;
+    background: rgba(16,16,16,0.6);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border-radius: 24px;
+    padding: 48px 44px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+    transform: scale(0.92) translateY(16px);
+    opacity: 0;
+    transition: transform 0.45s var(--ease), opacity 0.45s var(--ease);
+  }
+  .service-modal-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 24px;
+    background: radial-gradient(circle at 85% 0%, rgba(199,204,209,0.18), transparent 60%);
+    pointer-events: none;
+  }
+  .service-modal-title, .service-modal-body { position: relative; z-index: 2; }
+  .service-modal.open .service-modal-card { transform: scale(1) translateY(0); opacity: 1; }
+
+  .service-modal-close {
+    position: absolute;
+    z-index: 3;
+    top: 20px; right: 20px;
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+    border: none;
+    color: var(--text-dim);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.3s var(--ease);
+  }
+  .service-modal-close:hover { background: var(--accent); color: #0a0a0a; transform: rotate(90deg); }
+
+  .service-modal-title { font-size: clamp(24px, 3vw, 32px); margin: 0 40px 18px 0; color: var(--text); }
+  .service-modal-body p { color: var(--text-dim); font-size: 16px; line-height: 1.75; margin: 0; }
+  .service-detail-title { display: block; font-family: "Bricolage Grotesque", sans-serif; font-size: 17px; color: var(--accent); margin-bottom: 12px; }
+
+  @media (max-width: 600px) {
+    .service-modal-card { padding: 36px 26px; border-radius: 20px; }
+  }
+
+  /* ---------- contact ---------- */
+  .contact { text-align: center; padding-bottom: 70px; }
+  .contact-inner { max-width: 720px; margin: 0 auto; padding: 38px 34px; }
+  .contact .eyebrow { justify-content: center; }
+  .contact h2 { font-size: clamp(36px, 7vw, 84px); line-height: 1.05; max-width: 900px; margin: 0 auto 21px; }
+  .contact h2 .accent-text { color: var(--accent); }
+  .contact-text { max-width: 560px; margin: 0 auto 28px; color: var(--text-dim); font-size: 18px; line-height: 1.7; }
+
+  .contact-form { max-width: 560px; margin: 0 auto 28px; text-align: left; }
+  .contact-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .hidden-field { position: absolute; left: -9999px; }
+
+  .form-field { margin-bottom: 14px; }
+  .form-field label,
+  .form-field-label {
+    display: block;
+    font-family: "Bricolage Grotesque", sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 8px;
+  }
+  .form-field input,
+  .form-field textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--text);
+    font-family: "Inter", sans-serif;
+    font-size: 15px;
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  .form-field textarea { resize: vertical; min-height: 120px; }
+  .form-field input:focus,
+  .form-field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.08);
+  }
+
+  /* ---------- custom select (matches dark theme, unlike native <select> popups) ---------- */
+  .custom-select { position: relative; }
+
+  .custom-select-trigger {
+    width: 100%;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: var(--text);
+    font-family: "Inter", sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
+  }
+  .custom-select-trigger svg { stroke: var(--accent); flex-shrink: 0; transition: transform 0.3s var(--ease); }
+  .custom-select-trigger:focus,
+  .custom-select-trigger.open {
+    outline: none;
+    border-color: var(--accent);
+    background: rgba(255,255,255,0.08);
+  }
+  .custom-select-trigger.open svg { transform: rotate(180deg); }
+
+  .custom-select-list {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0; right: 0;
+    background: var(--bg-soft);
+    border-radius: 12px;
+    padding: 6px;
+    list-style: none;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.45);
+    opacity: 0;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    z-index: 20;
+  }
+  .custom-select-list.open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .custom-select-list li {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 15px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: background 0.2s var(--ease), color 0.2s var(--ease);
+  }
+  .custom-select-list li:hover,
+  .custom-select-list li.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .form-submit-wrap { text-align: center; }
+
+  .form-submit {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-family: "Bricolage Grotesque", sans-serif; font-size: 16px; font-weight: 600;
+    padding: 16px 30px; background: var(--accent); color: #0a0a0a;
+    border: none; border-radius: 999px; cursor: pointer;
+    transition: transform 0.35s var(--ease), background 0.35s var(--ease);
+  }
+  .form-submit:hover { transform: translateY(-3px); background: #d2d6d9; }
+  .form-submit svg { stroke: #0a0a0a; }
+  .form-submit:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+  .form-status { margin-top: 16px; font-size: 14px; color: var(--text-dim); min-height: 1.2em; }
+  .form-status.success { color: var(--accent); }
+  .form-status.error { color: #e07a6b; }
+
+  /* ---------- footer ---------- */
+  footer {
+    position: relative; z-index: 2;
+    padding: 36px 8vw 20px;
+  }
+  .footer-inner {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding-bottom: 22px;
+  }
+  .footer-brand-col { text-align: left; }
+  .footer-brand { font-family: "Bricolage Grotesque", sans-serif; font-size: 17px; font-weight: 600; color: var(--text); }
+  .footer-desc { margin-top: 8px; max-width: 420px; font-size: 13px; line-height: 1.55; color: var(--text-faint); }
+  .footer-social { display: flex; align-items: center; gap: 14px; }
+  .footer-social a { display: flex; color: var(--text-faint); transition: color 0.3s var(--ease); }
+  .footer-social a:hover { color: var(--accent); }
+  .footer-social svg { width: 16px; height: 16px; }
+  .footer-bottom { padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); text-align: center; }
+  .footer-meta { font-size: 12px; color: var(--text-faint); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 900px) {
+    section { padding: 110px 7vw; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+
+    .process-grid { grid-template-columns: 1fr; gap: 32px; }
+
+    .projects-grid { grid-template-columns: 1fr; }
+
+    .service-row { grid-template-columns: 1fr 30px; }
+    .service-row p { display: none; }
+  }
+
+  @media (max-width: 600px) {
+    header { padding: 18px 5vw; }
+    .space-bg { background-position: 70% center; }
+    .hero { padding-top: 100px; padding-bottom: 90px; }
+    .hero h1 { font-size: clamp(20px, 5.5vw, 28px); margin-bottom: 14px; }
+    .hero-meta { margin-top: 36px; gap: 36px; }
+    .scroll-hint { bottom: 20px; gap: 8px; }
+    .contact-form .form-row { grid-template-columns: 1fr; }
+    .logo { gap: 12px; }
+    .logo-mark { width: 34px; height: 34px; }
+    .logo-word { font-size: 1.1rem; letter-spacing: 0.22em; padding-right: 0.22em; }
+    .menu-toggle { font-size: 15px; letter-spacing: 0.22em; }
+    .header-actions { gap: 12px; }
+    .lang-toggle { font-size: 11px; padding: 6px 11px; }
+  }
+
+  @media (max-width: 380px) {
+    .logo-word { font-size: 0.95rem; letter-spacing: 0.16em; padding-right: 0.16em; }
+    .menu-toggle { font-size: 13px; letter-spacing: 0.16em; }
+  }
+</style>
+</head>
+<body class="is-loading">
+
+  <div class="intro" id="intro">
+    <div class="intro-stage" id="introTextStage">
+      <span class="intro-word stagger" id="introWord"><span>G</span><span>E</span><span>M</span><span>E</span><span>L</span><span>L</span><span>I</span><span>X</span></span>
+    </div>
+    <div class="intro-stage" id="introLogoStage">
+      <div class="intro-mark-big" id="introMarkBig">
+        <img class="ripple" src="media/logo-silver.png" alt="" />
+        <img class="ripple ripple-2" src="media/logo-silver.png" alt="" />
+        <img class="ripple ripple-3" src="media/logo-silver.png" alt="" />
+        <img class="intro-mark-img" src="media/logo-silver.png" alt="" />
+      </div>
+    </div>
+  </div>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <canvas id="particles"></canvas>
+
+  <header id="header" class="pre-intro">
+    <a class="logo" href="#home" aria-label="Till toppen" data-i18n-aria="toTop">
+      <img class="logo-mark" src="media/logo-silver-icon.png" alt="Gemellix" />
+      <span class="logo-word" id="logoWord"><span>G</span><span>E</span><span>M</span><span>E</span><span>L</span><span>L</span><span>I</span><span>X</span></span>
+    </a>
+    <div class="header-actions">
+      <button class="lang-toggle" id="langToggle" type="button">EN</button>
+      <button class="menu-toggle" id="menuToggle" aria-expanded="false" aria-controls="menuOverlay" aria-label="Öppna meny">
+        <span class="menu-label-open">MENU</span>
+        <span class="menu-label-close">CLOSE</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="menu-overlay" id="menuOverlay" role="dialog" aria-modal="true" aria-label="Huvudmeny" data-i18n-aria="mainMenu">
+    <nav>
+      <ul class="stagger">
+        <li><a href="#about" data-i18n="navAbout">Om oss</a></li>
+        <li><a href="#process" data-i18n="navProcess">Process</a></li>
+        <li><a href="#projects" data-i18n="navProjects">Projekt</a></li>
+        <li><a href="#services" data-i18n="navServices">Tjänster</a></li>
+        <li><a href="#contact" data-i18n="navContact">Kontakt</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <section class="hero" id="home">
+    <div class="hero-video-wrap" aria-hidden="true">
+      <div class="space-bg"></div>
+      <div class="hero-video-overlay"></div>
+    </div>
+    <div class="hero-text-glow" aria-hidden="true"></div>
+    <div class="hero-content">
+      <div class="hero-kicker"><span class="line-inner" style="--ld:0.1s" data-i18n="heroKicker">App &amp; Webb Utvecklare · Stockholm</span></div>
+      <h1>
+        <span class="line-mask"><span class="line-inner" style="--ld:0.15s" data-i18n="heroH1a">Gemellix utvecklar digitala lösningar</span></span>
+        <span class="line-mask"><span class="line-inner" style="--ld:0.22s" data-i18n="heroH1b">som sparar tid, automatiserar arbete och hjälper företag att växa</span></span>
+      </h1>
+      <div class="typewrap">
+        <span class="typed" id="typed"></span><span class="typed-cursor"></span>
+      </div>
+
+      <div class="hero-cta reveal-up">
+        <a class="btn-secondary" href="#contact" data-i18n="ctaSecondaryHero">Boka ett kostnadsfritt möte</a>
+      </div>
+
+      <div class="hero-meta">
+        <div><span class="num">Snabb leverans</span><span class="label" data-i18n="heroStat1">Från idé till lansering</span></div>
+        <div><span class="num">100%</span><span class="label" data-i18n="heroStat2">Direktkontakt med utvecklaren</span></div>
+        <div><span class="num">Stockholm</span><span class="label" data-i18n="heroStat3">Tillgänglig för projekt i hela Sverige</span></div>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <span class="scroll-line"></span>
+      <span data-i18n="scrollHint">Scrolla</span>
+    </div>
+  </section>
+
+  <section id="about" class="reveal-section">
+    <div class="about-grid">
+      <div>
+        <span class="eyebrow" data-i18n="navAbout">Om oss</span>
+        <h2>
+          <span class="line-mask"><span class="line-inner" data-i18n="aboutH2">Vilka är Gemellix</span></span>
+        </h2>
+      </div>
+      <div class="about-text stagger glass-panel">
+        <p class="reveal-up" data-i18n="aboutP1">
+          Gemellix är en fristående utvecklingsstudio i Stockholm som bygger appar, webbplatser
+          och digitala system för företag som behöver mer än en färdig mall eller en
+          standardlösning.
+        </p>
+        <p class="reveal-up" data-i18n="aboutP2">
+          Du pratar direkt med personen som ansvarar för planering, gränssnitt, utveckling och den
+          tekniska lösningen, från första samtalet till lanseringen. Det innebär snabbare
+          återkoppling, tydligare beslut och mindre risk för att viktig information försvinner
+          mellan olika personer.
+        </p>
+        <p class="reveal-up" data-i18n="aboutListLead">Varje projekt byggs med fokus på tre saker:</p>
+        <ul class="check-list reveal-up">
+          <li data-i18n="aboutListItem1">Hög prestanda</li>
+          <li data-i18n="aboutListItem2">Enkel användning</li>
+          <li data-i18n="aboutListItem3">Långsiktig skalbarhet</li>
+        </ul>
+        <p class="reveal-up" data-i18n="aboutP5">
+          Gemellix har hittills utvecklat två egna produkter: ett komplett bemanningssystem och
+          e-handelsplattformen Velora.
+        </p>
+        <p class="reveal-up" data-i18n="factboxTitle">Därför väljer företag Gemellix</p>
+        <ul class="check-list reveal-up">
+          <li data-i18n="factboxItem1">Skräddarsydd utveckling istället för färdiga mallar</li>
+          <li data-i18n="factboxItem2">En tydlig kontakt genom hela projektet</li>
+          <li data-i18n="factboxItem3">Moderna tekniker med hög prestanda</li>
+          <li data-i18n="factboxItem4">Lösningar byggda för att utvecklas över tid</li>
+          <li data-i18n="factboxItem5">Fokus på affärsnytta före funktioner</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="process" class="reveal-section">
+    <div class="section-head">
+      <h2>
+        <span class="line-mask"><span class="line-inner" data-i18n="processH2">Hur arbetar Gemellix</span></span>
+      </h2>
+      <p class="section-head-wide" data-i18n="processSubtitle">Ett lyckat projekt börjar inte med kod. Det börjar med att förstå verksamheten, identifiera rätt problem och bygga en lösning som faktiskt skapar värde. Därför följer varje projekt en tydlig process där beslut tas tillsammans och utvecklingen sker steg för steg.</p>
+    </div>
+
+    <div class="process-grid stagger">
+      <div class="process-step reveal-up glass-panel">
+        <span class="process-index">01</span>
+        <h3 data-i18n="processStep1Title">Förstå verksamheten</h3>
+        <p data-i18n="processStep1Text">Varje projekt inleds med att kartlägga företagets mål, arbetsflöden och utmaningar. Fokus ligger på att hitta den lösning som ger störst effekt, inte flest funktioner.</p>
+      </div>
+      <div class="process-step reveal-up glass-panel">
+        <span class="process-index">02</span>
+        <h3 data-i18n="processStep2Title">Planera och designa</h3>
+        <p data-i18n="processStep2Text">En tydlig struktur och användarupplevelse tas fram innan utvecklingen börjar. På så sätt blir det enkelt att se hur den färdiga produkten kommer fungera redan från start.</p>
+      </div>
+      <div class="process-step reveal-up glass-panel">
+        <span class="process-index">03</span>
+        <h3 data-i18n="processStep3Title">Utveckla</h3>
+        <p data-i18n="processStep3Text">Lösningen byggs i mindre delar med löpande återkoppling under projektets gång. Det ger möjlighet att justera detaljer tidigt och säkerställer att slutresultatet motsvarar verksamhetens behov.</p>
+      </div>
+      <div class="process-step reveal-up glass-panel">
+        <span class="process-index">04</span>
+        <h3 data-i18n="processStep4Title">Testa och lansera</h3>
+        <p data-i18n="processStep4Text">Innan lansering testas produkten noggrant för att säkerställa prestanda, funktion och användarupplevelse. Därefter lanseras lösningen och finns redo att användas från dag ett.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="reveal-section">
+    <div class="section-head">
+      <h2>
+        <span class="line-mask"><span class="line-inner" data-i18n="projectsH2">Utvalda projekt</span></span>
+      </h2>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project-card reveal-up glass-panel">
+        <div>
+          <span class="project-index" data-i18n="projectIndexApp">Mobilapp</span>
+          <h3 data-i18n="projectStaffingTitle">Bemanningssystem</h3>
+          <p data-i18n="staffingDescription">När personal, scheman och administration växer blir manuella arbetssätt
+          snabbt både tidskrävande och svåra att hålla ihop. Gemellix utvecklade därför ett
+          komplett bemanningssystem där administratörer och personal arbetar i samma plattform.
+          Schemaläggning, ansökningar, arbetspass, betyg och utbetalningar hanteras digitalt i
+          ett gemensamt arbetsflöde.</p>
+          <div class="case-block">
+            <span class="case-label" data-i18n="caseResult">Resultat</span>
+            <ul class="check-list">
+              <li data-i18n="staffingResult1">Mindre administration</li>
+              <li data-i18n="staffingResult2">All information samlad på ett ställe</li>
+              <li data-i18n="staffingResult3">Effektivare planering</li>
+              <li data-i18n="staffingResult4">Färre manuella fel</li>
+            </ul>
+          </div>
+        </div>
+        <div class="project-footer">
+          <div class="project-stack">
+            <span data-i18n="staffingTag1">Mobilapp</span>
+            <span data-i18n="staffingTag2">Administration</span>
+            <span data-i18n="staffingTag3">Realtid</span>
+          </div>
+        </div>
+      </div>
+
+      <a class="project-card reveal-up glass-panel" href="https://velorashop.se/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <span class="project-index" data-i18n="projectIndexWeb">Webb</span>
+          <h3>Velora</h3>
+          <p data-i18n="veloraDescription">Många e-handelsplattformar innehåller funktioner som aldrig används samtidigt
+          som de begränsar möjligheten att utveckla verksamheten. Velora utvecklades som en
+          modern e-handelsplattform med fokus på snabb laddning, enkel köpresa och full kontroll
+          över både design och funktionalitet. Resultatet blev en snabb och flexibel lösning där
+          användarupplevelsen står i centrum.</p>
+          <div class="case-block">
+            <span class="case-label" data-i18n="caseResult">Resultat</span>
+            <ul class="check-list">
+              <li data-i18n="veloraResult1">Snabb köpprocess</li>
+              <li data-i18n="veloraResult2">Modern design</li>
+              <li data-i18n="veloraResult3">Hög prestanda</li>
+              <li data-i18n="veloraResult4">Skalbar plattform</li>
+            </ul>
+          </div>
+        </div>
+        <div class="project-footer">
+          <div class="project-stack">
+            <span data-i18n="ecommerceTag">E-handel</span>
+            <span data-i18n="veloraTag2">Webb</span>
+            <span data-i18n="veloraTag3">Användarupplevelse</span>
+          </div>
+          <div class="project-arrow">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <section id="services" class="reveal-section">
+    <div class="section-head">
+      <h2>
+        <span class="line-mask"><span class="line-inner" data-i18n="servicesH2">Vad Gemellix erbjuder</span></span>
+      </h2>
+      <p class="section-head-wide" data-i18n="servicesSubtitle">Oavsett om målet är fler kunder, effektivare arbetsflöden eller mindre administration utvecklas varje lösning utifrån verksamhetens behov. Gemellix hjälper företag att bygga digitala produkter som fungerar lika bra i praktiken som de gör visuellt.</p>
+    </div>
+
+    <div class="services-list stagger">
+      <div class="service-row reveal-up" role="button" tabindex="0" aria-haspopup="dialog" data-service="service-detail-app">
+        <h3 data-i18n="serviceAppTitle">App-utveckling</h3>
+        <p data-i18n="serviceAppShort">Kunder och medarbetare saknar tillgång till era tjänster direkt i mobilen. Gemellix utvecklar moderna appar för både iPhone och Android med fokus på användarvänlighet, prestanda och långsiktig skalbarhet.</p>
+        <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg></div>
+      </div>
+      <div class="service-detail" id="service-detail-app">
+        <div class="service-detail-inner">
+          <span class="service-detail-title" data-i18n="serviceAppPopupTitle">Appar som förenklar vardagen</span>
+          <p data-i18n="serviceAppDetail">En mobilapp kan göra stor skillnad när information behöver vara tillgänglig snabbt
+          och enkelt. Gemellix utvecklar appar för bokning, intern kommunikation,
+          personalhantering, kundportaler och andra verksamhetskritiska funktioner. Målet är
+          alltid att skapa en lösning som är enkel att använda och ger ett tydligt värde för
+          både företaget och användarna.</p>
+        </div>
+      </div>
+
+      <div class="service-row reveal-up" role="button" tabindex="0" aria-haspopup="dialog" data-service="service-detail-web">
+        <h3 data-i18n="serviceWebTitle">Webbutveckling</h3>
+        <p data-i18n="serviceWebShort">Er webbplats skapar inte tillräckligt många kunder. Gemellix utvecklar moderna webbplatser och webbapplikationer som kombinerar hög prestanda, genomtänkt design och en användarupplevelse som hjälper besökare att bli kunder. Varje lösning byggs från grunden och anpassas efter verksamhetens mål istället för att utgå från färdiga teman eller begränsade mallar.</p>
+        <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg></div>
+      </div>
+      <div class="service-detail" id="service-detail-web">
+        <div class="service-detail-inner">
+          <span class="service-detail-title" data-i18n="serviceWebPopupTitle">Bygg en webbplats som arbetar för ditt företag</span>
+          <p data-i18n="serviceWebDetail">En modern webbplats ska göra mer än att presentera företaget. Den ska skapa
+          förtroende, göra det enkelt att hitta rätt information och hjälpa besökare att ta
+          nästa steg. Gemellix utvecklar allt från företagssidor och landningssidor till
+          avancerade webbapplikationer med inloggning, bokningar, betalningar och olika
+          användarroller. Varje projekt optimeras för snabb laddning, mobilanvändning och
+          framtida vidareutveckling.</p>
+        </div>
+      </div>
+
+      <div class="service-row reveal-up" role="button" tabindex="0" aria-haspopup="dialog" data-service="service-detail-system">
+        <h3 data-i18n="serviceSystemTitle">System &amp; plattformar</h3>
+        <p data-i18n="serviceSystemShort">Ni arbetar fortfarande manuellt med sådant som borde vara automatiserat. Gemellix utvecklar skräddarsydda plattformar där information samlas, arbetsflöden automatiseras och olika användare får tillgång till rätt funktioner.</p>
+        <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg></div>
+      </div>
+      <div class="service-detail" id="service-detail-system">
+        <div class="service-detail-inner">
+          <span class="service-detail-title" data-i18n="serviceSystemPopupTitle">Effektivisera verksamheten med rätt system</span>
+          <p data-i18n="serviceSystemDetail">Många företag använder flera olika program som inte kommunicerar med varandra.
+          Gemellix utvecklar affärssystem och interna plattformar där information samlas på ett
+          ställe och processer automatiseras. Resultatet blir mindre administration, bättre
+          överblick och ett effektivare arbetssätt.</p>
+        </div>
+      </div>
+
+      <div class="service-row reveal-up" role="button" tabindex="0" aria-haspopup="dialog" data-service="service-detail-ai">
+        <h3 data-i18n="serviceAiTitle">AI-automation</h3>
+        <p data-i18n="serviceAiShort">Administration tar för mycket tid. Gemellix utvecklar AI-lösningar och automatiserade arbetsflöden som frigör tid och minskar manuellt arbete.</p>
+        <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg></div>
+      </div>
+      <div class="service-detail" id="service-detail-ai">
+        <div class="service-detail-inner">
+          <span class="service-detail-title" data-i18n="serviceAiPopupTitle">Automatisera det som tar onödig tid</span>
+          <p data-i18n="serviceAiDetail">Många företag lägger flera timmar varje vecka på uppgifter som kan utföras
+          automatiskt. Gemellix utvecklar AI-baserade lösningar som kan hantera
+          kundförfrågningar, sammanställa information, skapa rapporter, skicka påminnelser och
+          koppla ihop olika system. Målet är att frigöra tid så att verksamheten kan fokusera på
+          det som skapar mest värde.</p>
+        </div>
+      </div>
+
+      <div class="service-row reveal-up" role="button" tabindex="0" aria-haspopup="dialog" data-service="service-detail-integrations">
+        <h3 data-i18n="serviceIntegrationsTitle">Integrationer</h3>
+        <p data-i18n="serviceIntegrationsShort">Informationen finns utspridd i flera olika system. Gemellix kopplar ihop dina verktyg så att information flödar automatiskt istället för manuellt.</p>
+        <div class="service-arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg></div>
+      </div>
+      <div class="service-detail" id="service-detail-integrations">
+        <div class="service-detail-inner">
+          <p data-i18n="serviceIntegrationsDetail">Ett företag använder sällan bara ett system. Utmaningen är att få dem att arbeta
+          tillsammans. Gemellix utvecklar integrationer som kopplar samman dina befintliga system
+          och automatiserar informationsflöden mellan dem. Det minskar dubbelarbete, förbättrar
+          datakvaliteten och gör att verksamheten fungerar smidigare utan att du behöver byta ut
+          de verktyg du redan använder.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact reveal-section" id="contact">
+    <div class="contact-inner glass-panel">
+    <span class="eyebrow" data-i18n="navContact">Kontakt</span>
+    <h2>
+      <span class="line-mask"><span class="line-inner" data-i18n="contactH2">Berätta om ert projekt: Gemellix hjälper er vidare</span></span>
+    </h2>
+    <p class="contact-text reveal-up section-head-wide" data-i18n="contactText" style="margin-left:auto;margin-right:auto;">
+      Oavsett om ni behöver en ny webbplats, ett bokningssystem, en mobilapp eller ett
+      skräddarsytt affärssystem börjar allt med ett samtal. Beskriv kort vad ni vill uppnå eller
+      vilket problem ni vill lösa. Gemellix återkommer med ett förslag på lösning, en uppskattad
+      tidsplan och hur projektet kan genomföras. Det första mötet är kostnadsfritt och utan
+      förpliktelser.
+    </p>
+
+    <form
+      class="contact-form reveal-up"
+      id="contactForm"
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="hidden-field">
+        <label data-i18n="honeypotLabel">Fyll inte i det här fält om du är människa: <input name="bot-field" /></label>
+      </p>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="cf-name" data-i18n="formName">Namn</label>
+          <input type="text" id="cf-name" name="name" autocomplete="name" data-i18n-placeholder="formNamePlaceholder" placeholder="Hur kan Gemellix kontakta dig?" required />
+        </div>
+        <div class="form-field">
+          <label for="cf-company" data-i18n="formCompany">Företag</label>
+          <input type="text" id="cf-company" name="company" autocomplete="organization" data-i18n-placeholder="formCompanyPlaceholder" placeholder="Vilket företag representerar du?" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="cf-email" data-i18n="formEmail">E-postadress</label>
+          <input type="email" id="cf-email" name="email" autocomplete="email" data-i18n-placeholder="formEmailPlaceholder" placeholder="Vart ska förslaget skickas?" required />
+        </div>
+        <div class="form-field">
+          <label for="cf-phone" data-i18n="formPhone">Telefonnummer (valfritt)</label>
+          <input type="tel" id="cf-phone" name="phone" autocomplete="tel" data-i18n-placeholder="formPhonePlaceholder" placeholder="Om du vill bli uppringd." />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <span class="form-field-label" id="cf-type-label" data-i18n="formType">Typ av projekt</span>
+        <input type="hidden" name="project-type" id="cf-type" value="App" />
+        <div class="custom-select" id="projectTypeSelect">
+          <button type="button" class="custom-select-trigger" id="projectTypeTrigger" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="cf-type-label">
+            <span class="custom-select-value">App</span>
+            <svg width="12" height="8" viewBox="0 0 12 8" fill="none"><path d="M1 1l5 5 5-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="custom-select-list" id="projectTypeList" role="listbox" aria-labelledby="cf-type-label" tabindex="-1">
+            <li role="option" data-value="App" aria-selected="true" class="active" data-i18n="optApp">App</li>
+            <li role="option" data-value="Webbsida" aria-selected="false" data-i18n="optWeb">Webbsida</li>
+            <li role="option" data-value="IoT" aria-selected="false" data-i18n="optIot">IoT</li>
+            <li role="option" data-value="Annat" aria-selected="false" data-i18n="optOther">Annat</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="cf-message" data-i18n="formMessage">Berätta om projektet</label>
+        <textarea id="cf-message" name="message" rows="5" data-i18n-placeholder="formMessagePlaceholder" placeholder="Beskriv kort vad ni vill bygga eller förbättra. Ju mer information desto bättre förslag kan Gemellix ge." required></textarea>
+      </div>
+
+      <div class="form-submit-wrap">
+        <button type="submit" class="form-submit">
+          <span data-i18n="formSubmit">Skicka projektförfrågan</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H9M17 7V15"/></svg>
+        </button>
+
+        <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+      </div>
+    </form>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand-col">
+        <span class="footer-brand">Gemellix</span>
+        <p class="footer-desc" data-i18n="footerDescription">Digital utvecklingsbyrå som utvecklar moderna webbplatser, mobilappar och skräddarsydda affärssystem för företag som vill effektivisera sin verksamhet och skapa bättre digitala upplevelser.</p>
+      </div>
+      <div class="footer-social">
+        <a href="mailto:info@gemellix.se" aria-label="E-post" data-i18n-aria="email">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/philip-ciardi-38a222220" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+        <a href="https://github.com/PhilipCiardi" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1.17-.02-2.12-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.06 11.06 0 0 1 2.9-.39c.98 0 1.97.13 2.9.39 2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.24 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.43-2.69 5.41-5.25 5.69.41.36.78 1.06.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-meta" data-i18n="footerMeta">© 2026 Gemellix. Alla rättigheter förbehållna.</span>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Till toppen" data-i18n-aria="toTop">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+  </button>
+
+  <div class="service-modal" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+    <div class="service-modal-backdrop" id="serviceModalBackdrop"></div>
+    <div class="service-modal-card">
+      <button class="service-modal-close" id="serviceModalClose" aria-label="Stäng" data-i18n-aria="close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+      <h3 class="service-modal-title" id="serviceModalTitle"></h3>
+      <div class="service-modal-body" id="serviceModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    let currentLang = localStorage.getItem('gemellix-lang') || 'sv';
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /* ---------- intro ---------- */
+    const intro = document.getElementById('intro');
+    const introTextStage = document.getElementById('introTextStage');
+    const introLogoStage = document.getElementById('introLogoStage');
+    const introMarkBig = document.getElementById('introMarkBig');
+    const headerEl = document.getElementById('header');
+
+    function finishIntro() {
+      intro.classList.add('done');
+      document.body.classList.remove('is-loading');
+      document.body.classList.add('is-loaded');
+      setTimeout(startTypewriter, 400);
+      setTimeout(() => intro.remove(), 600);
+    }
+
+    if (reduceMotion) {
+      headerEl.classList.remove('pre-intro');
+      finishIntro();
+    } else {
+      setTimeout(() => introTextStage.classList.add('visible'), 100);
+      setTimeout(() => introTextStage.classList.remove('visible'), 1650);
+      setTimeout(() => introLogoStage.classList.add('visible'), 2450);
+      setTimeout(() => headerEl.classList.remove('pre-intro'), 2450);
+      setTimeout(() => introMarkBig.classList.add('sweeping'), 2550);
+      setTimeout(() => introMarkBig.classList.add('flying'), 3850);
+      setTimeout(finishIntro, 4150);
+    }
+
+    /* ---------- particle background ---------- */
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    function createParticles() {
+      const count = Math.min(90, Math.floor((window.innerWidth * window.innerHeight) / 16000));
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.4,
+        vx: (Math.random() - 0.5) * 0.18,
+        vy: (Math.random() - 0.5) * 0.18,
+        a: Math.random() * 0.5 + 0.15,
+      }));
+    }
+    createParticles();
+    window.addEventListener('resize', createParticles);
+
+    window.addEventListener('mousemove', (e) => {
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+    });
+
+    const maxLinkDist = 130;
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      particles.forEach((p) => {
+        const dx = pointer.x - p.x;
+        const dy = pointer.y - p.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const force = Math.max(0, 1 - dist / 260);
+        p.x += p.vx - dx * force * 0.0015;
+        p.y += p.vy - dy * force * 0.0015;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+      });
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const a = particles[i], b = particles[j];
+          const dx = a.x - b.x, dy = a.y - b.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < maxLinkDist) {
+            const alpha = (1 - dist / maxLinkDist) * 0.18;
+            ctx.beginPath();
+            ctx.moveTo(a.x, a.y);
+            ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = `rgba(199,204,209,${alpha})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+
+      particles.forEach((p) => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(199,204,209,${p.a})`;
+        ctx.fill();
+      });
+
+      if (!document.hidden) requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) requestAnimationFrame(drawParticles);
+    });
+
+    /* ---------- typing effect ---------- */
+    const typedEl = document.getElementById('typed');
+    const typedCursor = document.querySelector('.typed-cursor');
+    let charIndex = 0;
+
+    function startTypewriter() {
+      const phrase = I18N[currentLang].heroTyped;
+      function typeWriter() {
+        if (charIndex <= phrase.length) {
+          typedEl.textContent = phrase.slice(0, charIndex);
+          charIndex++;
+          setTimeout(typeWriter, 38);
+        } else if (typedCursor) {
+          typedCursor.style.display = 'none';
+        }
+      }
+      typeWriter();
+    }
+
+    /* ---------- custom select (project type) ---------- */
+    const selectWrap = document.getElementById('projectTypeSelect');
+    const selectTrigger = document.getElementById('projectTypeTrigger');
+    const selectList = document.getElementById('projectTypeList');
+    const selectValueEl = selectTrigger ? selectTrigger.querySelector('.custom-select-value') : null;
+    const selectHiddenInput = document.getElementById('cf-type');
+
+    const projectTypeLabelKeys = { App: 'optApp', Webbsida: 'optWeb', IoT: 'optIot', Annat: 'optOther' };
+
+    function setProjectType(value) {
+      selectHiddenInput.value = value;
+      selectValueEl.textContent = I18N[currentLang][projectTypeLabelKeys[value]] || value;
+      [...selectList.children].forEach((li) => {
+        const isMatch = li.dataset.value === value;
+        li.classList.toggle('active', isMatch);
+        li.setAttribute('aria-selected', String(isMatch));
+      });
+    }
+
+    function openSelect() {
+      selectList.classList.add('open');
+      selectTrigger.classList.add('open');
+      selectTrigger.setAttribute('aria-expanded', 'true');
+    }
+
+    function closeSelect() {
+      selectList.classList.remove('open');
+      selectTrigger.classList.remove('open');
+      selectTrigger.setAttribute('aria-expanded', 'false');
+    }
+
+    if (selectWrap && selectTrigger && selectList && selectValueEl && selectHiddenInput) {
+      selectTrigger.addEventListener('click', () => {
+        selectList.classList.contains('open') ? closeSelect() : openSelect();
+      });
+
+      selectList.querySelectorAll('li').forEach((li) => {
+        li.addEventListener('click', () => {
+          setProjectType(li.dataset.value);
+          closeSelect();
+          selectTrigger.focus();
+        });
+      });
+
+      selectTrigger.addEventListener('keydown', (e) => {
+        const items = [...selectList.children];
+        const currentIndex = items.findIndex((li) => li.classList.contains('active'));
+
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!selectList.classList.contains('open')) {
+            openSelect();
+            return;
+          }
+          const dir = e.key === 'ArrowDown' ? 1 : -1;
+          const nextIndex = (currentIndex + dir + items.length) % items.length;
+          setProjectType(items[nextIndex].dataset.value);
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectList.classList.contains('open') ? closeSelect() : openSelect();
+        } else if (e.key === 'Escape') {
+          closeSelect();
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!selectWrap.contains(e.target)) closeSelect();
+      });
+    }
+
+    /* ---------- contact form (Netlify Forms, AJAX submit) ---------- */
+    const contactForm = document.getElementById('contactForm');
+    const formStatus = document.getElementById('formStatus');
+    if (contactForm && formStatus) {
+      contactForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const submitBtn = contactForm.querySelector('.form-submit');
+        submitBtn.disabled = true;
+        formStatus.textContent = I18N[currentLang].formSending;
+        formStatus.className = 'form-status';
+
+        fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(contactForm)).toString(),
+        })
+          .then((response) => {
+            if (!response.ok) {
+              throw new Error(`Serverfel: ${response.status}`);
+            }
+            formStatus.textContent = I18N[currentLang].formSuccess;
+            formStatus.classList.add('success');
+            contactForm.reset();
+            if (selectHiddenInput) setProjectType('App');
+          })
+          .catch((error) => {
+            console.error('Formulärfel:', error);
+            formStatus.textContent = I18N[currentLang].formError;
+            formStatus.classList.add('error');
+          })
+          .finally(() => {
+            submitBtn.disabled = false;
+          });
+      });
+    }
+
+    /* ---------- stagger index ---------- */
+    document.querySelectorAll('.stagger').forEach((group) => {
+      [...group.children].forEach((child, i) => child.style.setProperty('--i', i));
+    });
+    document.querySelectorAll('.stagger-reverse').forEach((group) => {
+      [...group.children].forEach((child, i, all) => child.style.setProperty('--i', all.length - 1 - i));
+    });
+
+    /* ---------- scroll reveal (in-view) ---------- */
+    const revealTargets = document.querySelectorAll('.reveal-section, .line-mask, .reveal-up, .reveal-left, .reveal-right');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.18 });
+    revealTargets.forEach((el) => observer.observe(el));
+
+    /* ---------- logo wordmark: exits right-to-left, enters left-to-right ---------- */
+    const logoWord = document.getElementById('logoWord');
+    if (logoWord) {
+      [...logoWord.children].forEach((letter, i, all) => {
+        letter.style.setProperty('--i-in', i);
+        letter.style.setProperty('--i-out', all.length - 1 - i);
+      });
+    }
+    if (headerEl) {
+      let nameHidden = false;
+      const updateNameVisibility = () => {
+        const shouldHide = window.scrollY > headerEl.offsetHeight / 2;
+        if (shouldHide !== nameHidden) {
+          nameHidden = shouldHide;
+          headerEl.classList.toggle('name-hidden', nameHidden);
+        }
+      };
+      window.addEventListener('scroll', updateNameVisibility, { passive: true });
+      updateNameVisibility();
+    }
+
+    /* ---------- service modal ---------- */
+    const serviceRows = document.querySelectorAll('.service-row');
+    const serviceModal = document.getElementById('serviceModal');
+    const serviceModalTitle = document.getElementById('serviceModalTitle');
+    const serviceModalBody = document.getElementById('serviceModalBody');
+    const serviceModalClose = document.getElementById('serviceModalClose');
+    const serviceModalBackdrop = document.getElementById('serviceModalBackdrop');
+    let lastServiceTrigger = null;
+
+    function openServiceModal(row) {
+      const detail = document.getElementById(row.dataset.service);
+      serviceModalTitle.textContent = row.querySelector('h3').textContent;
+      serviceModalBody.innerHTML = detail.innerHTML;
+      lastServiceTrigger = row;
+      serviceModal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      serviceModalClose.focus();
+    }
+
+    function closeServiceModal() {
+      serviceModal.classList.remove('open');
+      document.body.style.overflow = '';
+      if (lastServiceTrigger) lastServiceTrigger.focus();
+    }
+
+    serviceRows.forEach((row) => {
+      row.addEventListener('click', () => openServiceModal(row));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openServiceModal(row);
+        }
+      });
+    });
+
+    serviceModalClose.addEventListener('click', closeServiceModal);
+    serviceModalBackdrop.addEventListener('click', closeServiceModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && serviceModal.classList.contains('open')) closeServiceModal();
+    });
+
+    /* ---------- back to top ---------- */
+    const backToTop = document.getElementById('backToTop');
+    if (backToTop) {
+      const updateBackToTop = () => {
+        backToTop.classList.toggle('visible', window.scrollY > window.innerHeight * 0.6);
+      };
+      window.addEventListener('scroll', updateBackToTop, { passive: true });
+      updateBackToTop();
+      backToTop.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+    }
+
+    /* ---------- menu overlay ---------- */
+    const menuToggle = document.getElementById('menuToggle');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    function getFocusableMenuItems() {
+      return [...menuOverlay.querySelectorAll('a, button')];
+    }
+
+    function openMenu() {
+      menuOverlay.classList.add('open');
+      menuToggle.classList.add('open');
+      menuToggle.setAttribute('aria-expanded', 'true');
+      menuToggle.setAttribute('aria-label', I18N[currentLang].menuCloseAria);
+      const items = getFocusableMenuItems();
+      if (items.length) items[0].focus();
+    }
+
+    function closeMenu() {
+      menuOverlay.classList.remove('open');
+      menuToggle.classList.remove('open');
+      menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', I18N[currentLang].menuOpenAria);
+      menuToggle.focus();
+    }
+
+    menuToggle.addEventListener('click', () => {
+      menuOverlay.classList.contains('open') ? closeMenu() : openMenu();
+    });
+
+    menuOverlay.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!menuOverlay.classList.contains('open')) return;
+
+      if (e.key === 'Escape') {
+        closeMenu();
+        return;
+      }
+
+      if (e.key === 'Tab') {
+        const items = getFocusableMenuItems();
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    /* ---------- language toggle (sv / en) ---------- */
+    const I18N = {
+      sv: {
+        toTop: 'Till toppen',
+        mainMenu: 'Huvudmeny',
+        navAbout: 'Om oss',
+        navProcess: 'Process',
+        navProjects: 'Projekt',
+        navServices: 'Tjänster',
+        navContact: 'Kontakt',
+        menuOpenAria: 'Öppna meny',
+        menuCloseAria: 'Stäng meny',
+        close: 'Stäng',
+        email: 'E-post',
+
+        heroKicker: 'App &amp; Webb Utvecklare · Stockholm',
+        heroH1a: 'Gemellix utvecklar digitala lösningar',
+        heroH1b: 'som sparar tid, automatiserar arbete och hjälper företag att växa',
+        heroTyped: 'Från moderna webbplatser till AI-automation och affärssystem – varje lösning byggs för att lösa ett verkligt affärsproblem, inte bara leverera teknik.',
+        heroStat1: 'Från idé till lansering',
+        heroStat2: 'Direktkontakt med utvecklaren',
+        heroStat3: 'Tillgänglig för projekt i hela Sverige',
+        scrollHint: 'Scrolla',
+        ctaSecondaryHero: 'Boka ett kostnadsfritt möte',
+
+        aboutH2: 'Vilka är Gemellix',
+        aboutP1: 'Gemellix är en fristående utvecklingsstudio i Stockholm som bygger appar, webbplatser och digitala system för företag som behöver mer än en färdig mall eller en standardlösning.',
+        aboutP2: 'Du pratar direkt med personen som ansvarar för planering, gränssnitt, utveckling och den tekniska lösningen, från första samtalet till lanseringen. Det innebär snabbare återkoppling, tydligare beslut och mindre risk för att viktig information försvinner mellan olika personer.',
+        aboutListLead: 'Varje projekt byggs med fokus på tre saker:',
+        aboutListItem1: 'Hög prestanda',
+        aboutListItem2: 'Enkel användning',
+        aboutListItem3: 'Långsiktig skalbarhet',
+        aboutP5: 'Gemellix har hittills utvecklat två egna produkter: ett komplett bemanningssystem och e-handelsplattformen Velora.',
+        factboxTitle: 'Därför väljer företag Gemellix',
+        factboxItem1: 'Skräddarsydd utveckling istället för färdiga mallar',
+        factboxItem2: 'En tydlig kontakt genom hela projektet',
+        factboxItem3: 'Moderna tekniker med hög prestanda',
+        factboxItem4: 'Lösningar byggda för att utvecklas över tid',
+        factboxItem5: 'Fokus på affärsnytta före funktioner',
+
+        processH2: 'Hur arbetar Gemellix',
+        processSubtitle: 'Ett lyckat projekt börjar inte med kod. Det börjar med att förstå verksamheten, identifiera rätt problem och bygga en lösning som faktiskt skapar värde. Därför följer varje projekt en tydlig process där beslut tas tillsammans och utvecklingen sker steg för steg.',
+        processStep1Title: 'Förstå verksamheten',
+        processStep1Text: 'Varje projekt inleds med att kartlägga företagets mål, arbetsflöden och utmaningar. Fokus ligger på att hitta den lösning som ger störst effekt, inte flest funktioner.',
+        processStep2Title: 'Planera och designa',
+        processStep2Text: 'En tydlig struktur och användarupplevelse tas fram innan utvecklingen börjar. På så sätt blir det enkelt att se hur den färdiga produkten kommer fungera redan från start.',
+        processStep3Title: 'Utveckla',
+        processStep3Text: 'Lösningen byggs i mindre delar med löpande återkoppling under projektets gång. Det ger möjlighet att justera detaljer tidigt och säkerställer att slutresultatet motsvarar verksamhetens behov.',
+        processStep4Title: 'Testa och lansera',
+        processStep4Text: 'Innan lansering testas produkten noggrant för att säkerställa prestanda, funktion och användarupplevelse. Därefter lanseras lösningen och finns redo att användas från dag ett.',
+        projectsH2: 'Utvalda projekt',
+        projectIndexApp: 'Mobilapp',
+        projectIndexWeb: 'Webb',
+        projectStaffingTitle: 'Bemanningssystem',
+        caseResult: 'Resultat',
+        staffingDescription: 'När personal, scheman och administration växer blir manuella arbetssätt snabbt både tidskrävande och svåra att hålla ihop. Gemellix utvecklade därför ett komplett bemanningssystem där administratörer och personal arbetar i samma plattform. Schemaläggning, ansökningar, arbetspass, betyg och utbetalningar hanteras digitalt i ett gemensamt arbetsflöde.',
+        staffingResult1: 'Mindre administration',
+        staffingResult2: 'All information samlad på ett ställe',
+        staffingResult3: 'Effektivare planering',
+        staffingResult4: 'Färre manuella fel',
+        staffingTag1: 'Mobilapp',
+        staffingTag2: 'Administration',
+        staffingTag3: 'Realtid',
+        veloraDescription: 'Många e-handelsplattformar innehåller funktioner som aldrig används samtidigt som de begränsar möjligheten att utveckla verksamheten. Velora utvecklades som en modern e-handelsplattform med fokus på snabb laddning, enkel köpresa och full kontroll över både design och funktionalitet. Resultatet blev en snabb och flexibel lösning där användarupplevelsen står i centrum.',
+        veloraResult1: 'Snabb köpprocess',
+        veloraResult2: 'Modern design',
+        veloraResult3: 'Hög prestanda',
+        veloraResult4: 'Skalbar plattform',
+        ecommerceTag: 'E-handel',
+        veloraTag2: 'Webb',
+        veloraTag3: 'Användarupplevelse',
+
+        servicesH2: 'Vad Gemellix erbjuder',
+        servicesSubtitle: 'Oavsett om målet är fler kunder, effektivare arbetsflöden eller mindre administration utvecklas varje lösning utifrån verksamhetens behov. Gemellix hjälper företag att bygga digitala produkter som fungerar lika bra i praktiken som de gör visuellt.',
+        serviceAppTitle: 'App-utveckling',
+        serviceAppShort: 'Kunder och medarbetare saknar tillgång till era tjänster direkt i mobilen. Gemellix utvecklar moderna appar för både iPhone och Android med fokus på användarvänlighet, prestanda och långsiktig skalbarhet.',
+        serviceAppPopupTitle: 'Appar som förenklar vardagen',
+        serviceAppDetail: 'En mobilapp kan göra stor skillnad när information behöver vara tillgänglig snabbt och enkelt. Gemellix utvecklar appar för bokning, intern kommunikation, personalhantering, kundportaler och andra verksamhetskritiska funktioner. Målet är alltid att skapa en lösning som är enkel att använda och ger ett tydligt värde för både företaget och användarna.',
+        serviceWebTitle: 'Webbutveckling',
+        serviceWebShort: 'Er webbplats skapar inte tillräckligt många kunder. Gemellix utvecklar moderna webbplatser och webbapplikationer som kombinerar hög prestanda, genomtänkt design och en användarupplevelse som hjälper besökare att bli kunder. Varje lösning byggs från grunden och anpassas efter verksamhetens mål istället för att utgå från färdiga teman eller begränsade mallar.',
+        serviceWebPopupTitle: 'Bygg en webbplats som arbetar för ditt företag',
+        serviceWebDetail: 'En modern webbplats ska göra mer än att presentera företaget. Den ska skapa förtroende, göra det enkelt att hitta rätt information och hjälpa besökare att ta nästa steg. Gemellix utvecklar allt från företagssidor och landningssidor till avancerade webbapplikationer med inloggning, bokningar, betalningar och olika användarroller. Varje projekt optimeras för snabb laddning, mobilanvändning och framtida vidareutveckling.',
+        serviceSystemTitle: 'System &amp; plattformar',
+        serviceSystemShort: 'Ni arbetar fortfarande manuellt med sådant som borde vara automatiserat. Gemellix utvecklar skräddarsydda plattformar där information samlas, arbetsflöden automatiseras och olika användare får tillgång till rätt funktioner.',
+        serviceSystemPopupTitle: 'Effektivisera verksamheten med rätt system',
+        serviceSystemDetail: 'Många företag använder flera olika program som inte kommunicerar med varandra. Gemellix utvecklar affärssystem och interna plattformar där information samlas på ett ställe och processer automatiseras. Resultatet blir mindre administration, bättre överblick och ett effektivare arbetssätt.',
+        serviceAiTitle: 'AI-automation',
+        serviceAiShort: 'Administration tar för mycket tid. Gemellix utvecklar AI-lösningar och automatiserade arbetsflöden som frigör tid och minskar manuellt arbete.',
+        serviceAiPopupTitle: 'Automatisera det som tar onödig tid',
+        serviceAiDetail: 'Många företag lägger flera timmar varje vecka på uppgifter som kan utföras automatiskt. Gemellix utvecklar AI-baserade lösningar som kan hantera kundförfrågningar, sammanställa information, skapa rapporter, skicka påminnelser och koppla ihop olika system. Målet är att frigöra tid så att verksamheten kan fokusera på det som skapar mest värde.',
+        serviceIntegrationsTitle: 'Integrationer',
+        serviceIntegrationsShort: 'Informationen finns utspridd i flera olika system. Gemellix kopplar ihop dina verktyg så att information flödar automatiskt istället för manuellt.',
+        serviceIntegrationsDetail: 'Ett företag använder sällan bara ett system. Utmaningen är att få dem att arbeta tillsammans. Gemellix utvecklar integrationer som kopplar samman dina befintliga system och automatiserar informationsflöden mellan dem. Det minskar dubbelarbete, förbättrar datakvaliteten och gör att verksamheten fungerar smidigare utan att du behöver byta ut de verktyg du redan använder.',
+
+        contactH2: 'Berätta om ert projekt: Gemellix hjälper er vidare',
+        contactText: 'Oavsett om ni behöver en ny webbplats, ett bokningssystem, en mobilapp eller ett skräddarsytt affärssystem börjar allt med ett samtal. Beskriv kort vad ni vill uppnå eller vilket problem ni vill lösa. Gemellix återkommer med ett förslag på lösning, en uppskattad tidsplan och hur projektet kan genomföras. Det första mötet är kostnadsfritt och utan förpliktelser.',
+        honeypotLabel: 'Fyll inte i det här fält om du är människa: <input name="bot-field" />',
+        formName: 'Namn',
+        formNamePlaceholder: 'Hur kan Gemellix kontakta dig?',
+        formCompany: 'Företag',
+        formCompanyPlaceholder: 'Vilket företag representerar du?',
+        formEmail: 'E-postadress',
+        formEmailPlaceholder: 'Vart ska förslaget skickas?',
+        formPhone: 'Telefonnummer (valfritt)',
+        formPhonePlaceholder: 'Om du vill bli uppringd.',
+        formType: 'Typ av projekt',
+        optApp: 'App',
+        optWeb: 'Webbsida',
+        optIot: 'IoT',
+        optOther: 'Annat',
+        formMessage: 'Berätta om projektet',
+        formMessagePlaceholder: 'Beskriv kort vad ni vill bygga eller förbättra. Ju mer information desto bättre förslag kan Gemellix ge.',
+        formSubmit: 'Skicka projektförfrågan',
+        formSending: 'Skickar...',
+        formSuccess: 'Tack! Förfrågan har tagits emot, Gemellix återkommer så snart som möjligt.',
+        formError: 'Något gick fel. Prova igen, eller mejla info@gemellix.se direkt.',
+
+        footerDescription: 'Digital utvecklingsbyrå som utvecklar moderna webbplatser, mobilappar och skräddarsydda affärssystem för företag som vill effektivisera sin verksamhet och skapa bättre digitala upplevelser.',
+        footerMeta: '© 2026 Gemellix. Alla rättigheter förbehållna.',
+        metaTitle: 'Gemellix · App & Webb Utvecklare',
+        metaDescription: 'Gemellix · App & Webb Utvecklare i Stockholm. Mobilappar, webbsidor och AI-lösningar.',
+      },
+      en: {
+        toTop: 'Back to top',
+        mainMenu: 'Main menu',
+        navAbout: 'About',
+        navProcess: 'Process',
+        navProjects: 'Projects',
+        navServices: 'Services',
+        navContact: 'Contact',
+        menuOpenAria: 'Open menu',
+        menuCloseAria: 'Close menu',
+        close: 'Close',
+        email: 'Email',
+
+        heroKicker: 'App &amp; Web Developer · Stockholm',
+        heroH1a: 'Gemellix develops digital solutions',
+        heroH1b: 'that save time, automate work and help businesses grow',
+        heroTyped: 'From modern websites to AI automation and business systems – every solution is built to solve a real business problem, not just deliver technology.',
+        heroStat1: 'From idea to launch',
+        heroStat2: 'Direct contact with the developer',
+        heroStat3: 'Available for projects across Sweden',
+        scrollHint: 'Scroll',
+        ctaSecondaryHero: 'Book a free consultation',
+
+        aboutH2: 'Who is Gemellix',
+        aboutP1: 'Gemellix is an independent development studio in Stockholm, building apps, websites and digital systems for businesses that need more than a ready-made template or a standard solution.',
+        aboutP2: 'You speak directly with the person responsible for planning, interface, development and the technical solution, from the first conversation to launch. That means faster feedback, clearer decisions and less risk of important information getting lost between different people.',
+        aboutListLead: 'Every project is built with a focus on three things:',
+        aboutListItem1: 'High performance',
+        aboutListItem2: 'Ease of use',
+        aboutListItem3: 'Long-term scalability',
+        aboutP5: 'Gemellix has so far developed two products of its own: a complete staffing system and the e-commerce platform Velora.',
+        factboxTitle: 'Why businesses choose Gemellix',
+        factboxItem1: 'Custom development instead of ready-made templates',
+        factboxItem2: 'A clear point of contact throughout the project',
+        factboxItem3: 'Modern technology with high performance',
+        factboxItem4: 'Solutions built to evolve over time',
+        factboxItem5: 'Focus on business value before features',
+
+        processH2: 'How Gemellix works',
+        processSubtitle: 'A successful project doesn\'t start with code. It starts with understanding the business, identifying the right problem, and building a solution that actually creates value. That\'s why every project follows a clear process where decisions are made together and development happens step by step.',
+        processStep1Title: 'Understand the business',
+        processStep1Text: 'Every project starts by mapping out the company\'s goals, workflows and challenges. The focus is on finding the solution with the biggest impact, not the most features.',
+        processStep2Title: 'Plan and design',
+        processStep2Text: 'A clear structure and user experience are worked out before development begins, so it\'s easy to see how the finished product will work right from the start.',
+        processStep3Title: 'Develop',
+        processStep3Text: 'The solution is built in smaller parts with ongoing feedback throughout the project. This makes it possible to adjust details early and ensures the end result matches the needs of the business.',
+        processStep4Title: 'Test and launch',
+        processStep4Text: 'Before launch, the product is thoroughly tested to ensure performance, functionality and user experience. The solution then launches, ready to use from day one.',
+        projectsH2: 'Selected projects',
+        projectIndexApp: 'Mobile app',
+        projectIndexWeb: 'Web',
+        projectStaffingTitle: 'Staffing System',
+        caseResult: 'Result',
+        staffingDescription: 'As staff, schedules and admin grow, manual ways of working quickly become both time-consuming and hard to keep together. Gemellix therefore developed a complete staffing system where admins and staff work in the same platform. Scheduling, applications, shifts, ratings and payouts are all handled digitally in one shared workflow.',
+        staffingResult1: 'Less admin',
+        staffingResult2: 'All information gathered in one place',
+        staffingResult3: 'More efficient planning',
+        staffingResult4: 'Fewer manual errors',
+        staffingTag1: 'Mobile app',
+        staffingTag2: 'Admin',
+        staffingTag3: 'Real-time',
+        veloraDescription: 'Many e-commerce platforms are packed with features that are never used, while limiting the ability to develop the business further. Velora was developed as a modern e-commerce platform with a focus on fast loading, a simple checkout journey and full control over both design and functionality. The result is a fast, flexible solution where the user experience is at the center.',
+        veloraResult1: 'Fast checkout process',
+        veloraResult2: 'Modern design',
+        veloraResult3: 'High performance',
+        veloraResult4: 'Scalable platform',
+        ecommerceTag: 'E-commerce',
+        veloraTag2: 'Web',
+        veloraTag3: 'User experience',
+
+        servicesH2: 'What Gemellix offers',
+        servicesSubtitle: 'Whether the goal is more customers, more efficient workflows or less admin, every solution is developed based on the needs of the business. Gemellix helps businesses build digital products that work as well in practice as they look.',
+        serviceAppTitle: 'App Development',
+        serviceAppShort: 'Customers and employees lack access to your services directly on mobile. Gemellix develops modern apps for both iPhone and Android with a focus on usability, performance and long-term scalability.',
+        serviceAppPopupTitle: 'Apps that simplify everyday work',
+        serviceAppDetail: 'A mobile app can make a big difference when information needs to be available quickly and easily. Gemellix develops apps for booking, internal communication, staff management, customer portals and other business-critical functions. The goal is always to create a solution that\'s easy to use and provides clear value for both the business and its users.',
+        serviceWebTitle: 'Web Development',
+        serviceWebShort: 'Your website isn\'t generating enough customers. Gemellix develops modern websites and web applications that combine high performance, thoughtful design and a user experience that helps visitors become customers. Every solution is built from the ground up and adapted to the business\'s goals instead of starting from ready-made themes or limited templates.',
+        serviceWebPopupTitle: 'Build a website that works for your business',
+        serviceWebDetail: 'A modern website should do more than present the company. It should build trust, make it easy to find the right information, and help visitors take the next step. Gemellix develops everything from company pages and landing pages to advanced web applications with login, bookings, payments and different user roles. Every project is optimized for fast loading, mobile use and future development.',
+        serviceSystemTitle: 'Systems &amp; Platforms',
+        serviceSystemShort: 'You\'re still working manually with things that should be automated. Gemellix develops custom platforms where information is gathered, workflows are automated and different users get access to the right features.',
+        serviceSystemPopupTitle: 'Streamline the business with the right system',
+        serviceSystemDetail: 'Many businesses use several different programs that don\'t communicate with each other. Gemellix develops business systems and internal platforms where information is gathered in one place and processes are automated. The result is less admin, better overview and a more efficient way of working.',
+        serviceAiTitle: 'AI Automation',
+        serviceAiShort: 'Administration takes up too much time. Gemellix develops AI solutions and automated workflows that free up time and reduce manual work.',
+        serviceAiPopupTitle: 'Automate what takes unnecessary time',
+        serviceAiDetail: 'Many businesses spend several hours every week on tasks that could be handled automatically. Gemellix develops AI-based solutions that can handle customer inquiries, compile information, create reports, send reminders and connect different systems. The goal is to free up time so the business can focus on what creates the most value.',
+        serviceIntegrationsTitle: 'Integrations',
+        serviceIntegrationsShort: 'Information is scattered across several different systems. Gemellix connects your tools so information flows automatically instead of manually.',
+        serviceIntegrationsDetail: 'A business rarely uses just one system. The challenge is getting them to work together. Gemellix builds integrations that connect your existing systems and automate the flow of information between them. This reduces duplicate work, improves data quality, and helps the business run more smoothly, without you having to replace the tools you already use.',
+
+        contactH2: 'Tell Gemellix about your project',
+        contactText: 'Whether you need a new website, a booking system, a mobile app or a custom business system, it all starts with a conversation. Briefly describe what you want to achieve or which problem you want to solve. Gemellix will get back to you with a proposal for a solution, an estimated timeline and how the project can be carried out. The first meeting is free and without obligation.',
+        honeypotLabel: 'Don\'t fill in this field if you\'re human: <input name="bot-field" />',
+        formName: 'Name',
+        formNamePlaceholder: 'How can Gemellix reach you?',
+        formCompany: 'Company',
+        formCompanyPlaceholder: 'Which company do you represent?',
+        formEmail: 'Email address',
+        formEmailPlaceholder: 'Where should the proposal be sent?',
+        formPhone: 'Phone number (optional)',
+        formPhonePlaceholder: 'If you\'d like a call back.',
+        formType: 'Project type',
+        optApp: 'App',
+        optWeb: 'Website',
+        optIot: 'IoT',
+        optOther: 'Other',
+        formMessage: 'Describe the project',
+        formMessagePlaceholder: 'Briefly describe what you want to build or improve. The more information, the better a proposal Gemellix can give.',
+        formSubmit: 'Send project request',
+        formSending: 'Sending...',
+        formSuccess: 'Thanks! The request has been received, Gemellix will get back to you as soon as possible.',
+        formError: 'Something went wrong. Try again, or email info@gemellix.se directly.',
+
+        footerDescription: 'Digital development agency that builds modern websites, mobile apps and custom business systems for companies that want to streamline their operations and create better digital experiences.',
+        footerMeta: '© 2026 Gemellix. All rights reserved.',
+        metaTitle: 'Gemellix · App & Web Developer',
+        metaDescription: 'Gemellix · App & Web Developer in Stockholm. Mobile apps, websites and AI solutions.',
+      },
+    };
+
+    const langToggle = document.getElementById('langToggle');
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('gemellix-lang', lang);
+      document.documentElement.lang = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key] !== undefined) el.innerHTML = I18N[lang][key];
+      });
+
+      document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-aria');
+        if (I18N[lang][key] !== undefined) el.setAttribute('aria-label', I18N[lang][key]);
+      });
+
+      document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (I18N[lang][key] !== undefined) el.setAttribute('placeholder', I18N[lang][key]);
+      });
+
+      document.title = I18N[lang].metaTitle;
+      const metaDescEl = document.querySelector('meta[name="description"]');
+      if (metaDescEl) metaDescEl.setAttribute('content', I18N[lang].metaDescription);
+      const ogTitleEl = document.querySelector('meta[property="og:title"]');
+      if (ogTitleEl) ogTitleEl.setAttribute('content', I18N[lang].metaTitle);
+      const ogDescEl = document.querySelector('meta[property="og:description"]');
+      if (ogDescEl) ogDescEl.setAttribute('content', I18N[lang].metaDescription);
+      const twTitleEl = document.querySelector('meta[name="twitter:title"]');
+      if (twTitleEl) twTitleEl.setAttribute('content', I18N[lang].metaTitle);
+      const twDescEl = document.querySelector('meta[name="twitter:description"]');
+      if (twDescEl) twDescEl.setAttribute('content', I18N[lang].metaDescription);
+
+      if (langToggle) langToggle.textContent = lang === 'sv' ? 'EN' : 'SV';
+
+      if (menuToggle && menuOverlay) {
+        menuToggle.setAttribute('aria-label', menuOverlay.classList.contains('open') ? I18N[lang].menuCloseAria : I18N[lang].menuOpenAria);
+      }
+
+      if (selectHiddenInput) setProjectType(selectHiddenInput.value);
+
+      if (document.body.classList.contains('is-loaded') && typedEl) {
+        charIndex = 0;
+        typedEl.textContent = '';
+        if (typedCursor) typedCursor.style.display = '';
+        startTypewriter();
+      }
+    }
+
+    if (langToggle) {
+      langToggle.addEventListener('click', () => {
+        applyLanguage(currentLang === 'sv' ? 'en' : 'sv');
+      });
+    }
+
+    applyLanguage(currentLang);
+  </script>
+
+</body>
+</html>
